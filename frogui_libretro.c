@@ -25,6 +25,7 @@
 #include <stdbool.h>
 #include <time.h>
 #include <errno.h>
+#include <limits.h>
 #include <sys/wait.h>
 
 #include "libretro.h"
@@ -36,6 +37,8 @@
 #include "theme_resource.h"
 #include "filelist.h"
 #include "ra_profile.h"
+#include "ra_game.h"
+#include "trophy_resource.h"
 #include "frogui_settings.h"
 #include "theme_profile.h"
 #include "render_theme.h"
@@ -1217,13 +1220,106 @@ typedef struct {
     int rmin, rmax, rstep;  /* RANGE bounds */
 } SRow;
 
+enum SettingsRowId {
+    SR_APPEARANCE,
+    SR_UI_THEME,
+    SR_THEME_PACK,
+    SR_SETTINGS_STYLE,
+    SR_GRAPHICAL_HOME,
+    SR_PILLS,
+    SR_ICON_PACK,
+    SR_CENTER_TEXT,
+    SR_FRIENDLY_NAMES,
+    SR_FONT,
+    SR_FONT_SIZE,
+    SR_BATTERY_COLOR,
+    SR_STOCK_BATTERY,
+    SR_BACKGROUNDS,
+    SR_BACKGROUND_DIM,
+    SR_WALLPAPER,
+    SR_WALLPAPER_FIT,
+    SR_GENERAL,
+    SR_LANGUAGE,
+    SR_BRIGHTNESS,
+    SR_ANIMATIONS,
+    SR_MENU_SOUNDS,
+    SR_UI_SOUNDS,
+    SR_HIDE_EXTENSIONS,
+    SR_HIDE_EMPTY,
+    SR_LIBRARY,
+    SR_APPS_IN_SETTINGS,
+    SR_OPEN_APPS,
+    SR_ROM_SOURCE,
+    SR_OTG_STATUS,
+    SR_GAME_SWITCHER,
+    SR_ROUNDED_SCREENSHOTS,
+    SR_START_IN_RECENTS,
+    SR_GAMEPLAY,
+    SR_QUICK_RESUME,
+    SR_AUTOSAVE,
+    SR_CUSTOM_ASPECT,
+    SR_RTC,
+    SR_RTC_TIME,
+    SR_RTC_SYNC,
+    SR_RTC_BUMP,
+    SR_SYSTEM,
+    SR_VOLUME,
+    SR_FILE_CACHE,
+    SR_REBUILD_CACHE,
+    SR_DISABLE_SLEEP,
+    SR_BUTTON_MAPPING,
+    SR_VERSION,
+};
+
 static const SRow settings_rows[] = {
-    { RT_HEADER, "settings.appearance" }, { RT_UI_THEME, "UI theme" }, { RT_THEME_PACK, "settings.background_theme_pack" }, { RT_SETTINGS_LAYOUT, "Settings style" }, { RT_TOGGLE, "Enhanced graphical platform home", &settings_graphical_home }, { RT_TOGGLE, "Decorative pills", &settings_pillboxes }, { RT_ICON_PACK, "settings.icon_pack" }, { RT_TOGGLE, "settings.center_text", &settings_center_text }, { RT_TOGGLE, "settings.friendly_system_names", &settings_friendly_names }, { RT_FONT, "settings.font" }, { RT_RANGE, "settings.font_size", &settings_font_size, 18, 26, 1 }, { RT_TOGGLE, "settings.battery_colour_mode", &settings_battery_color }, { RT_TOGGLE, "settings.stock_battery_indicator", &settings_stock_battery }, { RT_TOGGLE, "settings.background_images", &settings_backgrounds }, { RT_RANGE, "settings.background_dim", &settings_background_dim, 0, 100, 5 }, { RT_WALLPAPER, "settings.wallpaper" }, { RT_WALLFIT, "settings.background_image_fit" },
-    { RT_HEADER, "settings.general" }, { RT_LANGUAGE, "settings.language", &settings_language }, { RT_RANGE, "settings.brightness", &settings_brightness, 0, 100, SETTINGS_BRIGHTNESS_STEP }, { RT_TOGGLE, "settings.animations", &settings_anim }, { RT_TOGGLE, "settings.menu_sounds", &settings_menu_sounds }, { RT_TOGGLE, "settings.ui_sounds", &settings_ui_sounds }, { RT_TOGGLE, "settings.hide_extensions", &settings_hide_extensions }, { RT_TOGGLE, "settings.hide_empty_folders", &settings_hide_empty },
-    { RT_HEADER, "settings.library" }, { RT_TOGGLE, "Apps in Settings", &settings_apps_in_settings }, { RT_OPEN_APPS, "Open Apps" }, { RT_ROM_SOURCE, "settings.rom_source" }, { RT_OTG_STATUS, "settings.otg_storage" }, { RT_TOGGLE, "settings.game_switcher", &settings_game_switcher }, { RT_TOGGLE, "Rounded recents screenshots", &settings_rounded_screenshots }, { RT_TOGGLE, "settings.start_in_recents", &settings_load_recents },
-    { RT_HEADER, "settings.gameplay" }, { RT_TOGGLE, "settings.quick_resume", &settings_quick_resume }, { RT_TOGGLE, "settings.autosave_autoload", &settings_autosave_autoload }, { RT_TOGGLE, "settings.custom_aspect_ratios", &settings_custom_aspect_ratios },
-    { RT_HEADER, "settings.rtc_emulation" }, { RT_RTC_TIME, "settings.rtc_time" }, { RT_RTC_SYNC, "settings.rtc_sync_usb" }, { RT_RANGE, "settings.rtc_bump", &settings_rtc_bump_minutes, 0, 1440, 5 },
-    { RT_HEADER, "settings.system" }, { RT_RANGE, "settings.volume", &settings_volume, 0, 100, 5 }, { RT_TOGGLE, "settings.file_cache", &settings_file_cache }, { RT_CACHE_REBUILD, "settings.rebuild_file_cache" }, { RT_TOGGLE, "settings.disable_sleep", &settings_disable_sleep }, { RT_ACTION, "settings.button_mapping" }, { RT_INFO, "settings.version" },
+    [SR_APPEARANCE] = { RT_HEADER, "settings.appearance" },
+    [SR_UI_THEME] = { RT_UI_THEME, "UI theme" },
+    [SR_THEME_PACK] = { RT_THEME_PACK, "settings.background_theme_pack" },
+    [SR_SETTINGS_STYLE] = { RT_SETTINGS_LAYOUT, "Settings style" },
+    [SR_GRAPHICAL_HOME] = { RT_TOGGLE, "Enhanced graphical platform home", &settings_graphical_home },
+    [SR_PILLS] = { RT_TOGGLE, "Decorative pills", &settings_pillboxes },
+    [SR_ICON_PACK] = { RT_ICON_PACK, "settings.icon_pack" },
+    [SR_CENTER_TEXT] = { RT_TOGGLE, "settings.center_text", &settings_center_text },
+    [SR_FRIENDLY_NAMES] = { RT_TOGGLE, "settings.friendly_system_names", &settings_friendly_names },
+    [SR_FONT] = { RT_FONT, "settings.font" },
+    [SR_FONT_SIZE] = { RT_RANGE, "settings.font_size", &settings_font_size, 18, 26, 1 },
+    [SR_BATTERY_COLOR] = { RT_TOGGLE, "settings.battery_colour_mode", &settings_battery_color },
+    [SR_STOCK_BATTERY] = { RT_TOGGLE, "settings.stock_battery_indicator", &settings_stock_battery },
+    [SR_BACKGROUNDS] = { RT_TOGGLE, "settings.background_images", &settings_backgrounds },
+    [SR_BACKGROUND_DIM] = { RT_RANGE, "settings.background_dim", &settings_background_dim, 0, 100, 5 },
+    [SR_WALLPAPER] = { RT_WALLPAPER, "settings.wallpaper" },
+    [SR_WALLPAPER_FIT] = { RT_WALLFIT, "settings.background_image_fit" },
+    [SR_GENERAL] = { RT_HEADER, "settings.general" },
+    [SR_LANGUAGE] = { RT_LANGUAGE, "settings.language", &settings_language },
+    [SR_BRIGHTNESS] = { RT_RANGE, "settings.brightness", &settings_brightness, 0, 100, SETTINGS_BRIGHTNESS_STEP },
+    [SR_ANIMATIONS] = { RT_TOGGLE, "settings.animations", &settings_anim },
+    [SR_MENU_SOUNDS] = { RT_TOGGLE, "settings.menu_sounds", &settings_menu_sounds },
+    [SR_UI_SOUNDS] = { RT_TOGGLE, "settings.ui_sounds", &settings_ui_sounds },
+    [SR_HIDE_EXTENSIONS] = { RT_TOGGLE, "settings.hide_extensions", &settings_hide_extensions },
+    [SR_HIDE_EMPTY] = { RT_TOGGLE, "settings.hide_empty_folders", &settings_hide_empty },
+    [SR_LIBRARY] = { RT_HEADER, "settings.library" },
+    [SR_APPS_IN_SETTINGS] = { RT_TOGGLE, "Apps in Settings", &settings_apps_in_settings },
+    [SR_OPEN_APPS] = { RT_OPEN_APPS, "Open Apps" },
+    [SR_ROM_SOURCE] = { RT_ROM_SOURCE, "settings.rom_source" },
+    [SR_OTG_STATUS] = { RT_OTG_STATUS, "settings.otg_storage" },
+    [SR_GAME_SWITCHER] = { RT_TOGGLE, "settings.game_switcher", &settings_game_switcher },
+    [SR_ROUNDED_SCREENSHOTS] = { RT_TOGGLE, "Rounded recents screenshots", &settings_rounded_screenshots },
+    [SR_START_IN_RECENTS] = { RT_TOGGLE, "settings.start_in_recents", &settings_load_recents },
+    [SR_GAMEPLAY] = { RT_HEADER, "settings.gameplay" },
+    [SR_QUICK_RESUME] = { RT_TOGGLE, "settings.quick_resume", &settings_quick_resume },
+    [SR_AUTOSAVE] = { RT_TOGGLE, "settings.autosave_autoload", &settings_autosave_autoload },
+    [SR_CUSTOM_ASPECT] = { RT_TOGGLE, "settings.custom_aspect_ratios", &settings_custom_aspect_ratios },
+    [SR_RTC] = { RT_HEADER, "settings.rtc_emulation" },
+    [SR_RTC_TIME] = { RT_RTC_TIME, "settings.rtc_time" },
+    [SR_RTC_SYNC] = { RT_RTC_SYNC, "settings.rtc_sync_usb" },
+    [SR_RTC_BUMP] = { RT_RANGE, "settings.rtc_bump", &settings_rtc_bump_minutes, 0, 1440, 5 },
+    [SR_SYSTEM] = { RT_HEADER, "settings.system" },
+    [SR_VOLUME] = { RT_RANGE, "settings.volume", &settings_volume, 0, 100, 5 },
+    [SR_FILE_CACHE] = { RT_TOGGLE, "settings.file_cache", &settings_file_cache },
+    [SR_REBUILD_CACHE] = { RT_CACHE_REBUILD, "settings.rebuild_file_cache" },
+    [SR_DISABLE_SLEEP] = { RT_TOGGLE, "settings.disable_sleep", &settings_disable_sleep },
+    [SR_BUTTON_MAPPING] = { RT_ACTION, "settings.button_mapping" },
+    [SR_VERSION] = { RT_INFO, "settings.version" },
 };
 #define SETTINGS_ROW_N ((int)(sizeof(settings_rows) / sizeof(settings_rows[0])))
 static bool otg_roms_available(void);
@@ -2628,28 +2724,61 @@ static void cache_store(const char *path, uint64_t mtime, int at_root) {
 
 /* Presentation data belongs only to the current scanned listing. Keep it
  * outside DirEntry so neither the on-disk cache nor the launch identity changes. */
-enum { FILELIST_MAX_ENTRIES = 100000, FILELIST_TITLE_BYTES = 512 * 1024 };
+enum { FILELIST_MAX_ENTRIES = 100000, FILELIST_TITLE_BYTES = 512 * 1024,
+       FILELIST_DETAIL_BYTES = 256 * 1024 };
 static uint32_t *filelist_offsets;
 static unsigned filelist_scan_generation;
 static char *filelist_titles;
 static size_t filelist_used, filelist_capacity;
+static uint32_t *filelist_detail_offsets;
+static char *filelist_details;
+static size_t filelist_detail_used, filelist_detail_capacity;
 static bool filelist_allocation_failed;
 
 static void clear_filelist_titles(void) {
     free(filelist_offsets);
     free(filelist_titles);
+    free(filelist_detail_offsets);
+    free(filelist_details);
+    filelist_detail_offsets = NULL;
+    filelist_details = NULL;
+    filelist_detail_used = filelist_detail_capacity = 0;
     filelist_offsets = NULL;
     filelist_titles = NULL;
     filelist_used = filelist_capacity = 0;
     filelist_allocation_failed = false;
 }
 
-static void accept_filelist_title(void *context, const char *filename, const char *title) {
-    (void)context;
-    if (!title[0] || filelist_allocation_failed) return;
-    size_t bytes = strlen(title) + 1;
-    if (bytes > FILELIST_TITLE_BYTES - filelist_used) return;
+static void store_filelist_details(int index, const char *const *details) {
+    if (!details || (filelist_detail_offsets && filelist_detail_offsets[index])) return;
+    size_t bytes = 0;
+    for (int i = 0; i < FILELIST_DETAIL_COUNT; i++) bytes += strlen(details[i]) + 1;
+    if (bytes == FILELIST_DETAIL_COUNT || bytes > FILELIST_DETAIL_BYTES - filelist_detail_used)
+        return;
+    if (!filelist_detail_offsets) {
+        filelist_detail_offsets = calloc((size_t)entry_count, sizeof(*filelist_detail_offsets));
+        if (!filelist_detail_offsets) return;
+    }
+    if (filelist_detail_used + bytes > filelist_detail_capacity) {
+        size_t capacity = filelist_detail_capacity ? filelist_detail_capacity * 2 : 4096;
+        while (capacity < filelist_detail_used + bytes) capacity *= 2;
+        char *grown = realloc(filelist_details, capacity);
+        if (!grown) return;
+        filelist_details = grown;
+        filelist_detail_capacity = capacity;
+    }
+    filelist_detail_offsets[index] = (uint32_t)filelist_detail_used + 1;
+    for (int i = 0; i < FILELIST_DETAIL_COUNT; i++) {
+        size_t length = strlen(details[i]) + 1;
+        memcpy(filelist_details + filelist_detail_used, details[i], length);
+        filelist_detail_used += length;
+    }
+}
 
+static void accept_filelist_title(void *context, const char *filename, const char *title,
+                                  const char *const *details) {
+    (void)context;
+    if (filelist_allocation_failed) return;
     int low = 0, high = entry_count;
     while (low < high) {
         int mid = low + (high - low) / 2;
@@ -2663,6 +2792,10 @@ static void accept_filelist_title(void *context, const char *filename, const cha
            strcmp(entries[low].name, filename)) low++;
     if (low >= entry_count || entries[low].is_dir || strcmp(entries[low].name, filename))
         return;
+    store_filelist_details(low, details);
+    if (!title[0]) return;
+    size_t bytes = strlen(title) + 1;
+    if (bytes > FILELIST_TITLE_BYTES - filelist_used) return;
     if (!filelist_offsets) {
         filelist_offsets = calloc((size_t)entry_count, sizeof(*filelist_offsets));
         if (!filelist_offsets) { filelist_allocation_failed = true; return; }
@@ -3284,7 +3417,49 @@ static bool start_in_recents(void) {
 
 /* Switch the browser into the recents view (used by the Recents entry and, when
  * "Start in Recents" is on, at startup). */
+static char favorite_removed_path[MAX_PATH_LEN];
+static bool p9_rom_available;
+static bool selected_favorite;
+
+static const char *collection_game_path(int index) {
+    if (index < 0 || index >= entry_count) return NULL;
+    if (viewing_favourites) {
+        if (favorite_removed_path[0] && index == selected_index) return favorite_removed_path;
+        if (index < favorites_get_count()) {
+            const char *path = favorites_get_list()[index].full_path;
+            return *path ? path : NULL;
+        }
+    } else if (viewing_recents && index < recent_games_get_count()) {
+        const char *path = recent_games_get_list()[index].full_path;
+        return *path ? path : NULL;
+    }
+    return NULL;
+}
+
+static bool selected_game_path(int index, char *out, size_t size) {
+    if (index < 0 || index >= entry_count) return false;
+    int n;
+    if (viewing_favourites || viewing_recents) {
+        const char *path = collection_game_path(index);
+        if (!path) return false;
+        n = snprintf(out, size, "%s", path);
+    } else {
+        n = snprintf(out, size, "%s/%s", current_path, entries[index].name);
+    }
+    return n > 0 && (size_t)n < size;
+}
+
+static bool collection_platform(char *out, size_t size, const char *path) {
+    size_t root = strlen(ROMS_PATH);
+    if (!path || strncmp(path, ROMS_PATH, root) || path[root] != '/') return false;
+    const char *platform = get_console_folder(path);
+    if (!platform || !*platform) return false;
+    int n = snprintf(out, size, "%s", platform);
+    return n > 0 && (size_t)n < size;
+}
+
 static void enter_recents_view(void) {
+    filelist_scan_generation++;
     const RecentGame *rg = recent_games_get_list();
     int rc = recent_games_get_count();
     while (rc > entry_capacity) {
@@ -3306,6 +3481,8 @@ static void enter_recents_view(void) {
 }
 
 static void enter_favourites_view(void) {
+    filelist_scan_generation++;
+    favorite_removed_path[0] = 0;
     const FavoriteGame *list = favorites_get_list();
     int count = favorites_get_count();
     while (count > entry_capacity) {
@@ -3325,20 +3502,39 @@ static void enter_favourites_view(void) {
     scroll_offset = 0;
 }
 
+#define PLAY_SESSIONS_PATH "/mnt/sdcard/frogui/play_sessions.txt"
+
+static const char *parse_play_session(char *line, time_t *when, long *seconds) {
+    char *duration = strchr(line, '\t');
+    if (!duration) return NULL;
+    *duration++ = '\0';
+    char *path = strchr(duration, '\t');
+    if (!path) return NULL;
+    *path++ = '\0';
+    path[strcspn(path, "\r\n")] = '\0';
+    char *end;
+    errno = 0;
+    long stamp = strtol(line, &end, 10);
+    if (errno || end == line || *end || stamp < 0) return NULL;
+    long length = strtol(duration, &end, 10);
+    if (errno || end == duration || *end || length <= 0 || !*path) return NULL;
+    *when = (time_t)stamp;
+    *seconds = length;
+    return path;
+}
+
 /* Activity Tracker reads the complete durable picoarch playtime ledger, so it
  * is not limited to the ten-item Recents list. */
 static void enter_activity_view(void) {
-	FILE *f = fopen("/mnt/sdcard/frogui/play_sessions.txt", "r");
+	FILE *f = fopen(PLAY_SESSIONS_PATH, "r");
 	char line[MAX_PATH_LEN + 96];
 	activity_count = 0;
 	activity_has_dates = 0;
 	while (f && fgets(line, sizeof line, f)) {
-		char *a = strchr(line, '\t'); if (!a) continue;
-		*a++ = '\0'; char *b = strchr(a, '\t'); if (!b) continue;
-		*b++ = '\0'; b[strcspn(b, "\r\n")] = '\0';
-		time_t when = (time_t)atol(line); long seconds = atol(a);
-		/* RTC may be unset (epoch 0); duration and append order are still valid. */
-		if (when < 0 || seconds <= 0 || !b[0]) continue;
+		time_t when;
+		long seconds;
+		const char *b = parse_play_session(line, &when, &seconds);
+		if (!b) continue;
 		int found = -1;
 		for (int i = 0; i < activity_count; i++)
 			if (!strcmp(activity_paths[i], b)) { found = i; break; }
@@ -3553,7 +3749,9 @@ static int activity_marquee_active(void) {
 
 static int games_tab_selected = 0, games_tab_scroll = 0;
 static int recents_tab_selected = 0;
+static char recents_tab_path[MAX_PATH_LEN];
 static int apps_tab_selected = 0;
+static unsigned apps_scan_generation;
 static DirEntry *games_tab_entries = NULL;
 static int games_tab_entry_count = 0;
 
@@ -3597,6 +3795,7 @@ static int is_app_folder_name(const char *name) {
 }
 
 static void scan_apps_tab(void) {
+    apps_scan_generation++;
     strncpy(current_path, ROMS_PATH, MAX_PATH_LEN - 1);
     current_path[MAX_PATH_LEN - 1] = '\0';
     apps_root_path[0] = '\0';
@@ -3685,6 +3884,8 @@ static int main_tab_active(void) {
 
 /* Only bridge the live browser to Settings at an explicit entry. The
  * scanner and browser still own the live listing and its selection. */
+static bool enhanced_settings_visit;
+static void enhanced_settings_begin(int initial_row);
 static NavModel enhanced_settings_navigation;
 static char enhanced_settings_directory[MAX_PATH_LEN];
 static bool enhanced_settings_recents_fullscreen;
@@ -3694,20 +3895,24 @@ static void switch_main_tab(int target) {
     if (target < MAIN_TAB_RECENTS || target > MAIN_TAB_SETTINGS || target == old)
         return;
     if (target != MAIN_TAB_SETTINGS) {
+        enhanced_settings_visit = false;
         enhanced_settings_navigation.state.screen = NAV_PLATFORM_HOME;
         settings_apps_origin = false;
     }
 
     ui_transition_start(target > old ? 1 : -1);
     if (old == MAIN_TAB_GAMES) {
-        if (target != MAIN_TAB_SETTINGS || enhanced_settings_navigation.state.screen != NAV_SETTINGS ||
-            strcmp(current_path, ROMS_PATH) == 0) {
+        if (!viewing_favourites && (target != MAIN_TAB_SETTINGS ||
+            enhanced_settings_navigation.state.screen != NAV_SETTINGS ||
+            strcmp(current_path, ROMS_PATH) == 0)) {
             games_tab_selected = selected_index;
             games_tab_scroll = scroll_offset;
             save_games_tab_entries();
         }
     } else if (old == MAIN_TAB_RECENTS) {
         recents_tab_selected = selected_index;
+        const char *path = collection_game_path(selected_index);
+        snprintf(recents_tab_path, sizeof recents_tab_path, "%s", path ? path : "");
     } else if (old == MAIN_TAB_APPS) {
         apps_tab_selected = selected_index;
     } else {
@@ -3727,6 +3932,12 @@ static void switch_main_tab(int target) {
             selected_index = recents_tab_selected;
             if (selected_index >= entry_count) selected_index = entry_count - 1;
             if (selected_index < 0) selected_index = 0;
+            if (settings_graphical_home && recents_tab_path[0]) {
+                for (int i = 0; i < entry_count; i++) {
+                    const char *path = collection_game_path(i);
+                    if (path && !strcmp(path, recents_tab_path)) { selected_index = i; break; }
+                }
+            }
         }
     } else if (target == MAIN_TAB_GAMES) {
         settings_menu_active = false;
@@ -3780,15 +3991,35 @@ static void switch_main_tab(int target) {
     }
 }
 
+static char settings_collection_rom[MAX_PATH_LEN];
+static int settings_collection_index;
+
+static const NavCatalog details_ra_catalog;
+
 static void open_enhanced_settings(void) {
     NavModel *navigation = &enhanced_settings_navigation;
-    bool from_details = navigation->state.screen == NAV_GAME_DETAILS;
+    NavScreen previous_screen = navigation->state.screen;
+    bool from_game = previous_screen == NAV_GAME_DETAILS ||
+                     previous_screen == NAV_ACHIEVEMENTS_GALLERY;
+    settings_collection_rom[0] = 0;
+    settings_collection_index = selected_index;
+    const char *collection_rom = collection_game_path(selected_index);
+    if (collection_rom)
+        snprintf(settings_collection_rom, sizeof settings_collection_rom, "%s", collection_rom);
     nav_model_init(navigation, 1);
     snprintf(enhanced_settings_directory, sizeof enhanced_settings_directory,
              "%s", current_path);
     const char *name = selected_index >= 0 && selected_index < entry_count
                      ? entries[selected_index].name : "";
-    if (viewing_recents || viewing_apps) {
+    if ((viewing_recents || viewing_favourites) && from_game) {
+        const char *path = collection_game_path(selected_index);
+        collection_platform(navigation->state.platform_id, NAV_ID_MAX, path);
+        snprintf(navigation->state.game_id, NAV_ID_MAX, "%s", name);
+        navigation->state.screen = previous_screen;
+        navigation->state.details_return = viewing_recents ? NAV_RECENTS : NAV_FAVORITES;
+    } else if (viewing_favourites) {
+        navigation->state.screen = NAV_FAVORITES;
+    } else if (viewing_recents || viewing_apps) {
         navigation->state.screen = viewing_recents ? NAV_RECENTS : NAV_APPS;
         enhanced_settings_recents_fullscreen = game_switcher_fullscreen;
         snprintf(navigation->state.game_id, NAV_ID_MAX, "%s", name);
@@ -3804,14 +4035,16 @@ static void open_enhanced_settings(void) {
                 snprintf(navigation->state.platform_id, NAV_ID_MAX,
                          "%.*s", (int)length, platform);
                 snprintf(navigation->state.game_id, NAV_ID_MAX, "%s", name);
-                navigation->state.screen = from_details ? NAV_GAME_DETAILS : NAV_GAME_LIBRARY;
+                navigation->state.screen = from_game ? previous_screen : NAV_GAME_LIBRARY;
             }
         }
     }
     NavEffect effect;
     if (nav_model_handle(navigation, NULL, NAV_INPUT_START, &effect) &&
-        effect == NAV_EFFECT_OPEN_SETTINGS)
+        effect == NAV_EFFECT_OPEN_SETTINGS) {
         switch_main_tab(MAIN_TAB_SETTINGS);
+        enhanced_settings_begin(-1);
+    }
 }
 
 static int visible_entry_named(const char *name) {
@@ -3829,14 +4062,52 @@ static void select_visible_entry(int index) {
 }
 
 static void restore_settings_listing(void) {
+    enhanced_settings_visit = false;
     NavModel *navigation = &enhanced_settings_navigation;
     bool enhanced_return = navigation->state.screen == NAV_SETTINGS;
     if (enhanced_return) {
-        nav_model_handle(navigation, NULL, NAV_INPUT_BACK, NULL);
+        const NavCatalog *catalog = navigation->state.settings_return == NAV_ACHIEVEMENTS_GALLERY
+                                  ? &details_ra_catalog : NULL;
+        nav_model_handle(navigation, catalog, NAV_INPUT_BACK, NULL);
         /* Open Apps can temporarily replace the listing while Settings is open. */
         viewing_apps = false;
         apps_browsing = false;
         viewing_activity = false;
+
+        bool game_view = navigation->state.screen == NAV_GAME_DETAILS ||
+                         navigation->state.screen == NAV_ACHIEVEMENTS_GALLERY;
+        NavScreen collection = game_view ? navigation->state.details_return : navigation->state.screen;
+        if (settings_graphical_home && (collection == NAV_FAVORITES ||
+            (collection == NAV_RECENTS && (game_view || settings_collection_rom[0])))) {
+            char removed[MAX_PATH_LEN];
+            snprintf(removed, sizeof removed, "%s", favorite_removed_path);
+            viewing_favourites = viewing_recents = false;
+            if (collection == NAV_FAVORITES) {
+                enter_favourites_view();
+            } else {
+                enter_recents_view();
+                game_switcher_fullscreen = enhanced_settings_recents_fullscreen;
+            }
+            int restored = -1;
+            for (int i = 0; i < entry_count; i++) {
+                const char *path = collection_game_path(i);
+                if (path && !strcmp(path, settings_collection_rom)) { restored = i; break; }
+            }
+            if (game_view && removed[0] && !strcmp(removed, settings_collection_rom)) {
+                selected_index = settings_collection_index;
+                if (entry_count <= selected_index) entry_count = selected_index + 1;
+                entries[selected_index].is_dir = 0;
+                snprintf(entries[selected_index].name, sizeof entries[selected_index].name,
+                         "%s", navigation->state.game_id);
+                snprintf(favorite_removed_path, sizeof favorite_removed_path, "%s", removed);
+            } else {
+                if (game_view && restored < 0) navigation->state.screen = collection;
+                if (restored < 0 && entry_count) restored = settings_collection_index < entry_count
+                                                           ? settings_collection_index : entry_count - 1;
+                select_visible_entry(restored);
+            }
+            return;
+        }
 
         if (settings_graphical_home &&
             (navigation->state.screen == NAV_RECENTS || navigation->state.screen == NAV_APPS)) {
@@ -3872,7 +4143,8 @@ static void restore_settings_listing(void) {
     }
     save_games_tab_entries();
 
-    bool from_details = navigation->state.screen == NAV_GAME_DETAILS;
+    bool from_details = navigation->state.screen == NAV_GAME_DETAILS ||
+                        navigation->state.screen == NAV_ACHIEVEMENTS_GALLERY;
     if ((!from_details && navigation->state.screen != NAV_GAME_LIBRARY) ||
         platform < 0 || !entries[platform].is_dir) {
         if (from_details) navigation->state.screen = NAV_PLATFORM_HOME;
@@ -4602,8 +4874,145 @@ static void rtc_sync_from_usb(void) {
     ui_toast_show(rtc_apply_time(&value) ? "Time synced from USB" : "Could not set clock");
 }
 
+/* Shared settings operations. Navigation and focus remain in the adapters. */
+static void settings_handle_rtc_editor(bool up, bool down, bool left, bool right) {
+    if (left) settings_rtc_edit_field = (settings_rtc_edit_field + RTC_FIELD_COUNT - 1) % RTC_FIELD_COUNT;
+    if (right) settings_rtc_edit_field = (settings_rtc_edit_field + 1) % RTC_FIELD_COUNT;
+    if (up) rtc_adjust_edit(1);
+    if (down) rtc_adjust_edit(-1);
+    if (input_was_pressed(FROG_BTN_A)) {
+        ui_toast_show(rtc_apply_time(&settings_rtc_edit_time)
+                      ? "Date and time saved" : "Could not set clock");
+        settings_rtc_edit_active = false;
+    } else if (input_was_pressed(FROG_BTN_B)) {
+        settings_rtc_edit_active = false;
+    }
+}
+
+static bool settings_adjust_row(const SRow *r, int delta, bool initial_press) {
+    switch (r->type) {
+    case RT_UI_THEME:
+        ui_theme_select((ui_theme_index() + delta + ui_theme_count()) % ui_theme_count());
+        break;
+    case RT_SETTINGS_LAYOUT:
+        /* This is a two-state presentation choice; use the initial key
+         * edge so a held d-pad cannot toggle straight back. */
+        if (initial_press)
+            frogui_settings_layout_set(settings_layout_keys[(settings_layout + delta + 2) % 2]);
+        break;
+    case RT_FONT:
+        if (font_count > 0)
+            settings_font_idx = (settings_font_idx + delta + font_count) % font_count;
+        break;
+    case RT_WALLPAPER:
+        if (wallpaper_count > 0)
+            settings_wallpaper_idx = (settings_wallpaper_idx + delta + wallpaper_count) % wallpaper_count;
+        break;
+    case RT_WALLFIT:
+        settings_wallpaper_fit = (settings_wallpaper_fit + delta + WALL_FIT_N) % WALL_FIT_N;
+        break;
+    case RT_THEME_PACK:
+        settings_theme_pack_idx = (settings_theme_pack_idx + delta + theme_pack_count) % theme_pack_count;
+        break;
+    case RT_ICON_PACK:
+        settings_icon_pack_idx = (settings_icon_pack_idx + delta + icon_pack_count) % icon_pack_count;
+        break;
+    case RT_ROM_SOURCE:
+        settings_rom_source = (settings_rom_source + delta + ROM_SOURCE_COUNT) % ROM_SOURCE_COUNT;
+        break;
+    case RT_LANGUAGE:
+        settings_language = (settings_language + delta + i18n_language_count()) % i18n_language_count();
+        /* Locale changes need a fresh FrogUI core instance. Reinitializing
+         * libretro from inside retro_run tears down picoarch itself, so
+         * leave a one-shot boot flag and ask the normal launcher loop to
+         * start us again. The new instance loads the saved locale before
+         * scanning or rendering any system labels. */
+        if (!i18n_init(i18n_language_code_at(settings_language))) {
+            settings_language = 0;
+            i18n_init(i18n_language_code_at(settings_language));
+        }
+        settings_save_file();
+        {
+            FILE *flag = fopen(LANGUAGE_RESTART_FLAG, "w");
+            if (flag) fclose(flag);
+        }
+        if (environ_cb)
+            environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
+        return true;
+    case RT_TOGGLE:
+        *r->val = (*r->val + delta + 2) % 2;
+        break;
+    case RT_RANGE:
+        *r->val += delta * r->rstep;
+        if (*r->val < r->rmin) *r->val = r->rmin;
+        if (*r->val > r->rmax) *r->val = r->rmax;
+        break;
+    default: break;
+    }
+    settings_preview_row(r);
+    if (r->val == &settings_apps_in_settings)
+        settings_build_vis_rows();
+    return false;
+}
+
+static bool settings_activate_row(const SRow *row) {
+    if (row->type == RT_SETTINGS_LAYOUT) {
+        frogui_settings_layout_set(settings_layout_keys[
+            settings_layout == SETTINGS_LAYOUT_FOLDER
+                ? SETTINGS_LAYOUT_SECTIONS : SETTINGS_LAYOUT_FOLDER]);
+        settings_record_override(row);
+        settings_build_vis_rows();
+        return true;
+    }
+    if (row->type == RT_CACHE_REBUILD) {
+        /* Rebuilding opts in, removes every old/corrupt cache entry, and
+         * immediately regenerates the root library index. System folders are
+         * then refreshed lazily the first time they are opened. */
+        settings_file_cache = 1;
+        cache_clear();
+        settings_save_file();
+        settings_menu_active = false;
+        restore_settings_listing();
+        ui_toast_show("File cache rebuilt");
+        return true;
+    }
+    if (row->type == RT_RTC_TIME) {
+        rtc_begin_edit();
+        ui_toast_show("Left/Right select; Up/Down adjust; A save; B cancel");
+        return true;
+    }
+    if (row->type == RT_RTC_SYNC) {
+        rtc_sync_from_usb();
+        return true;
+    }
+    if (row->type == RT_OPEN_APPS && settings_apps_in_settings) {
+        settings_save_file();
+        settings_apps_origin = true;
+        settings_menu_active = false;
+        scan_apps_tab();
+        return true;
+    }
+    if (row->type == RT_ACTION) {
+        remap_step = 0;
+        remap_prev_raw = input_get_raw_state();
+        remap_wizard_active = true;
+        settings_menu_active = false;
+        dbg("remap: start from settings");
+        return true;
+    }
+    return false;
+}
+
+static void settings_exit_menu(void) {
+    settings_save_file();
+    settings_volume_commit_final();   /* reset the live-commit debounce state */
+    settings_menu_active = false;
+    /* Apply library preferences, then resolve the saved identities again. */
+    resolve_roms_root();
+    restore_settings_listing();
+}
+
 static void handle_settings_menu(void) {
-    extern const int theme_count;
     /* Settings used to use edge-only presses while the browser used the
      * time-based repeat path. Keep both menus equally responsive, including
      * smooth scrolling/adjusting while a direction is held. */
@@ -4613,17 +5022,7 @@ static void handle_settings_menu(void) {
     bool right = input_repeat(FROG_BTN_RIGHT);
 
     if (settings_rtc_edit_active) {
-        if (left) settings_rtc_edit_field = (settings_rtc_edit_field + RTC_FIELD_COUNT - 1) % RTC_FIELD_COUNT;
-        if (right) settings_rtc_edit_field = (settings_rtc_edit_field + 1) % RTC_FIELD_COUNT;
-        if (up) rtc_adjust_edit(1);
-        if (down) rtc_adjust_edit(-1);
-        if (input_was_pressed(FROG_BTN_A)) {
-            ui_toast_show(rtc_apply_time(&settings_rtc_edit_time)
-                          ? "Date and time saved" : "Could not set clock");
-            settings_rtc_edit_active = false;
-        } else if (input_was_pressed(FROG_BTN_B)) {
-            settings_rtc_edit_active = false;
-        }
+        settings_handle_rtc_editor(up, down, left, right);
         return;
     }
 
@@ -4656,68 +5055,9 @@ static void handle_settings_menu(void) {
                 settings_row_selectable(settings_menu_idx))) {
         int delta = right ? 1 : -1;
         const SRow *r = &settings_rows[settings_menu_idx];
-        switch (r->type) {
-        case RT_UI_THEME:
-            ui_theme_select((ui_theme_index() + delta + ui_theme_count()) % ui_theme_count());
-            break;
-        case RT_SETTINGS_LAYOUT:
-            /* This is a two-state presentation choice; use the initial key
-             * edge so a held d-pad cannot toggle straight back. */
-            if (input_was_pressed(right ? FROG_BTN_RIGHT : FROG_BTN_LEFT))
-                frogui_settings_layout_set(settings_layout_keys[(settings_layout + delta + 2) % 2]);
-            break;
-        case RT_FONT:
-            if (font_count > 0)
-                settings_font_idx = (settings_font_idx + delta + font_count) % font_count;
-            break;
-        case RT_WALLPAPER:
-            if (wallpaper_count > 0)
-                settings_wallpaper_idx = (settings_wallpaper_idx + delta + wallpaper_count) % wallpaper_count;
-            break;
-        case RT_WALLFIT:
-            settings_wallpaper_fit = (settings_wallpaper_fit + delta + WALL_FIT_N) % WALL_FIT_N;
-            break;
-        case RT_THEME_PACK:
-            settings_theme_pack_idx = (settings_theme_pack_idx + delta + theme_pack_count) % theme_pack_count;
-            break;
-        case RT_ICON_PACK:
-            settings_icon_pack_idx = (settings_icon_pack_idx + delta + icon_pack_count) % icon_pack_count;
-            break;
-        case RT_ROM_SOURCE:
-            settings_rom_source = (settings_rom_source + delta + ROM_SOURCE_COUNT) % ROM_SOURCE_COUNT;
-            break;
-        case RT_LANGUAGE:
-            settings_language = (settings_language + delta + i18n_language_count()) % i18n_language_count();
-            /* Locale changes need a fresh FrogUI core instance. Reinitializing
-             * libretro from inside retro_run tears down picoarch itself, so
-             * leave a one-shot boot flag and ask the normal launcher loop to
-             * start us again. The new instance loads the saved locale before
-             * scanning or rendering any system labels. */
-            if (!i18n_init(i18n_language_code_at(settings_language))) {
-                settings_language = 0;
-                i18n_init(i18n_language_code_at(settings_language));
-            }
-            settings_save_file();
-            {
-                FILE *flag = fopen(LANGUAGE_RESTART_FLAG, "w");
-                if (flag) fclose(flag);
-            }
-            if (environ_cb)
-                environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, NULL);
+        if (settings_adjust_row(r, delta,
+                                input_was_pressed(right ? FROG_BTN_RIGHT : FROG_BTN_LEFT)))
             return;
-        case RT_TOGGLE:
-            *r->val = (*r->val + delta + 2) % 2;
-            break;
-        case RT_RANGE:
-            *r->val += delta * r->rstep;
-            if (*r->val < r->rmin) *r->val = r->rmin;
-            if (*r->val > r->rmax) *r->val = r->rmax;
-            break;
-        default: break;
-        }
-        settings_preview_row(r);
-        if (r->val == &settings_apps_in_settings)
-            settings_build_vis_rows();
     }
     if (input_was_pressed(FROG_BTN_A) && sec >= 0 && settings_layout != SETTINGS_LAYOUT_FOLDER) {
         /* A on a header flips its section (same as LEFT) and stays in the
@@ -4741,54 +5081,8 @@ static void handle_settings_menu(void) {
         return;
 
     if (input_was_pressed(FROG_BTN_A) &&
-        settings_rows[settings_menu_idx].type == RT_SETTINGS_LAYOUT) {
-        frogui_settings_layout_set(settings_layout_keys[
-            settings_layout == SETTINGS_LAYOUT_FOLDER
-                ? SETTINGS_LAYOUT_SECTIONS : SETTINGS_LAYOUT_FOLDER]);
-        settings_record_override(&settings_rows[settings_menu_idx]);
-        settings_build_vis_rows();
+        settings_activate_row(&settings_rows[settings_menu_idx]))
         return;
-    }
-    if (input_was_pressed(FROG_BTN_A) &&
-        settings_rows[settings_menu_idx].type == RT_CACHE_REBUILD) {
-        /* Rebuilding opts in, removes every old/corrupt cache entry, and
-         * immediately regenerates the root library index. System folders are
-         * then refreshed lazily the first time they are opened. */
-        settings_file_cache = 1;
-        cache_clear();
-        settings_save_file();
-        settings_menu_active = false;
-        restore_settings_listing();
-        ui_toast_show("File cache rebuilt");
-        return;
-    }
-    if (input_was_pressed(FROG_BTN_A) &&
-        settings_rows[settings_menu_idx].type == RT_RTC_TIME) {
-        rtc_begin_edit();
-        ui_toast_show("Left/Right select; Up/Down adjust; A save; B cancel");
-        return;
-    }
-    if (input_was_pressed(FROG_BTN_A) &&
-        settings_rows[settings_menu_idx].type == RT_RTC_SYNC) {
-        rtc_sync_from_usb();
-        return;
-    }
-    if (input_was_pressed(FROG_BTN_A) &&
-        settings_rows[settings_menu_idx].type == RT_OPEN_APPS && settings_apps_in_settings) {
-        settings_save_file();
-        settings_apps_origin = true;
-        settings_menu_active = false;
-        scan_apps_tab();
-        return;
-    }
-    if (input_was_pressed(FROG_BTN_A) && settings_rows[settings_menu_idx].type == RT_ACTION) {
-        remap_step = 0;
-        remap_prev_raw = input_get_raw_state();
-        remap_wizard_active = true;
-        settings_menu_active = false;
-        dbg("remap: start from settings");
-        return;
-    }
     if (settings_layout == SETTINGS_LAYOUT_FOLDER && settings_folder_section >= 0 &&
         input_was_pressed(FROG_BTN_B)) {
         settings_folder_section = -1;
@@ -4798,14 +5092,11 @@ static void handle_settings_menu(void) {
     }
     if ((input_was_pressed(FROG_BTN_A) && settings_rows[settings_menu_idx].type != RT_ACTION) ||
          input_was_pressed(FROG_BTN_B)) {
-        settings_save_file();
-        settings_volume_commit_final();   /* reset the live-commit debounce state */
-        settings_menu_active = false;
-        /* Apply library preferences, then resolve the saved identities again. */
-        resolve_roms_root();
-        restore_settings_listing();
+        settings_exit_menu();
     }
 }
+
+#include "enhanced_settings.h"
 
 static bool horizontal_system_view(void) {
     return !settings_graphical_home && settings_explore_layout == STYLE_HORIZONTAL &&
@@ -4843,9 +5134,27 @@ static bool enhanced_library_view(void) {
            enhanced_library_relative_path() != NULL;
 }
 
+static bool enhanced_apps_view(void) {
+    return settings_graphical_home && viewing_apps && !settings_menu_active &&
+           !apps_browsing && !viewing_info;
+}
+
+static bool enhanced_recents_view(void) {
+    return settings_graphical_home && viewing_recents && !settings_menu_active;
+}
+
+static bool enhanced_favorites_view(void) {
+    return settings_graphical_home && viewing_favourites && !settings_menu_active;
+}
+
 static bool enhanced_details_view(void) {
-    return enhanced_library_view() &&
+    return (enhanced_library_view() || enhanced_recents_view() || enhanced_favorites_view()) &&
            enhanced_settings_navigation.state.screen == NAV_GAME_DETAILS;
+}
+
+static bool enhanced_achievements_view(void) {
+    return (enhanced_library_view() || enhanced_recents_view() || enhanced_favorites_view()) &&
+           enhanced_settings_navigation.state.screen == NAV_ACHIEVEMENTS_GALLERY;
 }
 
 static bool switch_home_view(void) {
@@ -5474,7 +5783,7 @@ static void render_system_carousel(uint16_t *fb) {
 #define SYSTEM_GRID_ROWS 2
 #define SYSTEM_GRID_PAGE (SYSTEM_GRID_COLS * SYSTEM_GRID_ROWS)
 #define ENHANCED_HOME_VISIBLE 5
-enum EnhancedHomeItemKind { ENHANCED_HOME_PLATFORM, ENHANCED_HOME_RECENTS,
+enum EnhancedHomeItemKind { ENHANCED_HOME_FAVOURITES, ENHANCED_HOME_PLATFORM, ENHANCED_HOME_RECENTS,
                              ENHANCED_HOME_APPS, ENHANCED_HOME_SETTINGS };
 static enum EnhancedHomeItemKind enhanced_home_kind;
 #define ENHANCED_HOME_TRAVEL 3
@@ -5495,6 +5804,12 @@ typedef struct {
 static SystemIcon system_icons[SYSTEM_ICON_CACHE_N];
 static unsigned system_icon_clock;
 static int system_icon_pack = -1;
+static SystemIcon *cover_placeholder_icon;
+static SystemIcon *achievement_badge_icon;
+static SystemIcon *recents_platform_icon;
+static bool recents_platform_icon_probed;
+static bool cover_placeholder_probed;
+static bool achievement_badge_probed;
 #define SYSTEM_ICON_MISSING_N 32
 static char system_icon_missing[SYSTEM_ICON_MISSING_N][512];
 static int system_icon_missing_count;
@@ -5522,6 +5837,11 @@ static void system_icons_clear(void) {
     system_icon_missing_count = 0;
     enhanced_grid_prepared = false;
     enhanced_home_frame = SYSTEM_CAROUSEL_FRAMES;
+    cover_placeholder_icon = NULL;
+    achievement_badge_icon = NULL;
+    recents_platform_icon = NULL;
+    recents_platform_icon_probed = false;
+    cover_placeholder_probed = achievement_badge_probed = false;
 }
 
 static bool enhanced_theme_sync(void) {
@@ -5726,6 +6046,18 @@ static SystemIcon *system_icon_load(const char *path,
     }
     stbi_image_free(rgba);
 
+    if (cover_placeholder_icon == &system_icons[victim]) {
+        cover_placeholder_icon = NULL;
+        cover_placeholder_probed = false;
+    }
+    if (achievement_badge_icon == &system_icons[victim]) {
+        achievement_badge_icon = NULL;
+        achievement_badge_probed = false;
+    }
+    if (recents_platform_icon == &system_icons[victim]) {
+        recents_platform_icon = NULL;
+        recents_platform_icon_probed = false;
+    }
     free(system_icons[victim].pixels);
     free(system_icons[victim].alpha);
     system_icons[victim].pixels = pixels;
@@ -5746,8 +6078,15 @@ static SystemIcon *system_icon_get(const char *folder) {
         system_icon_pack = settings_icon_pack_idx;
     }
     ThemeResourceDescriptor resource;
+    const bool is_favourites = strcmp(folder, FAVOURITES_ENTRY_NAME) == 0;
+    if (settings_graphical_home && enhanced_theme && is_favourites &&
+        theme_resource_resolve(enhanced_theme, "home.favourites.icon", &resource)) {
+        SystemIcon *icon = system_icon_load(resource.path, &resource);
+        if (icon) return icon;
+    }
+    const char *resource_folder = is_favourites ? "favourites" : folder;
     if (settings_graphical_home && enhanced_theme &&
-        enhanced_platform_resource(folder, "icon", &resource) &&
+        enhanced_platform_resource(resource_folder, "icon", &resource) &&
         resource.kind == THEME_RESOURCE_PLATFORM_ICON) {
         SystemIcon *icon = system_icon_load(resource.path, &resource);
         if (icon) return icon;
@@ -5776,16 +6115,33 @@ static int enhanced_home_platform_count(void) {
     return entry_count - enhanced_home_platform_first();
 }
 
+/* Favorites is a logical Home destination even when the native scanner has
+ * no sentinel because the collection is empty. The scanner/cache projection
+ * itself remains untouched. */
+static bool enhanced_home_has_favourites(void) {
+    return true;
+}
+
+static int enhanced_home_ribbon_offset(void) {
+    return enhanced_home_has_favourites() ? 1 : 0;
+}
+
 static int enhanced_home_index(int platforms) {
+    if (enhanced_home_kind == ENHANCED_HOME_FAVOURITES)
+        return 0;
     if (enhanced_home_kind != ENHANCED_HOME_PLATFORM)
-        return platforms + enhanced_home_kind - ENHANCED_HOME_RECENTS;
+        return enhanced_home_ribbon_offset() + platforms +
+               enhanced_home_kind - ENHANCED_HOME_RECENTS;
     int platform = selected_index - enhanced_home_platform_first();
-    return platform >= 0 && platform < platforms ? platform : 0;
+    return enhanced_home_ribbon_offset() + (platform >= 0 && platform < platforms ? platform : 0);
 }
 
 static enum EnhancedHomeItemKind enhanced_home_item_kind(int index, int platforms) {
-    return index < platforms ? ENHANCED_HOME_PLATFORM
-         : ENHANCED_HOME_RECENTS + index - platforms;
+    if (enhanced_home_has_favourites() && index == 0)
+        return ENHANCED_HOME_FAVOURITES;
+    int first_platform = enhanced_home_ribbon_offset();
+    if (index < first_platform + platforms) return ENHANCED_HOME_PLATFORM;
+    return ENHANCED_HOME_RECENTS + index - first_platform - platforms;
 }
 
 static int enhanced_home_center_offset(int selected, int count) {
@@ -5803,7 +6159,7 @@ static bool enhanced_home_is_animating(void) {
 static void enhanced_home_move(int direction) {
     NavHorizontalWindow window;
     int platforms = enhanced_home_platform_count();
-    int count = platforms + 3;
+    int count = platforms + 3 + enhanced_home_ribbon_offset();
     int before = enhanced_home_index(platforms);
     nav_window_init(&window, count, ENHANCED_HOME_VISIBLE, before);
     if (!nav_window_move(&window, count, ENHANCED_HOME_VISIBLE, direction)) return;
@@ -5820,7 +6176,7 @@ static void enhanced_home_move(int direction) {
     enhanced_home_previous = before;
     enhanced_home_kind = enhanced_home_item_kind(window.selected, platforms);
     if (enhanced_home_kind == ENHANCED_HOME_PLATFORM)
-        selected_index = window.selected + enhanced_home_platform_first();
+        selected_index = window.selected - enhanced_home_ribbon_offset() + enhanced_home_platform_first();
     scroll_offset = window.offset;
     enhanced_home_target = window.selected;
     enhanced_home_frame = enhanced_home_motion_enabled() ? 0 : SYSTEM_CAROUSEL_FRAMES;
@@ -5828,6 +6184,18 @@ static void enhanced_home_move(int direction) {
 
 /* Resolve the entire transition's visible span on state changes. Painting
  * borrows pixels from the existing LRU and never calls an artwork loader. */
+static const char *enhanced_home_art_key(int index, int platform_first, int platforms) {
+    if (index == 0) return FAVOURITES_ENTRY_NAME;
+    int platform = index - enhanced_home_ribbon_offset();
+    if (platform < platforms) return entries[platform_first + platform].name;
+    switch (enhanced_home_item_kind(index, platforms)) {
+        case ENHANCED_HOME_RECENTS: return "home.recents.icon";
+        case ENHANCED_HOME_APPS: return "home.apps.icon";
+        case ENHANCED_HOME_SETTINGS: return "home.settings.icon";
+        default: return "";
+    }
+}
+
 static void prepare_enhanced_grid(void) {
     if (!enhanced_home_view()) {
         enhanced_grid_prepared = false;
@@ -5838,13 +6206,13 @@ static void prepare_enhanced_grid(void) {
     int platform_first = enhanced_home_platform_first();
     int platforms = entry_count - platform_first;
     NavHorizontalWindow window;
-    nav_window_init(&window, platforms + 3, ENHANCED_HOME_VISIBLE,
+    nav_window_init(&window, platforms + 3 + enhanced_home_ribbon_offset(), ENHANCED_HOME_VISIBLE,
                     enhanced_home_index(platforms));
-    window.offset = enhanced_home_center_offset(window.selected, platforms + 3);
+    window.offset = enhanced_home_center_offset(window.selected, platforms + 3 + enhanced_home_ribbon_offset());
     enhanced_home_kind = enhanced_home_item_kind(window.selected, platforms);
     scroll_offset = window.offset;
     if (enhanced_home_kind == ENHANCED_HOME_PLATFORM)
-        selected_index = window.selected + platform_first;
+        selected_index = window.selected - enhanced_home_ribbon_offset() + platform_first;
 
     if (!enhanced_grid_prepared || enhanced_home_target != window.selected ||
         !enhanced_home_motion_enabled()) {
@@ -5860,21 +6228,28 @@ static void prepare_enhanced_grid(void) {
     int end = (int)ceilf(enhanced_home_from_offset);
     if (end < scroll_offset) end = scroll_offset;
     end += ENHANCED_HOME_VISIBLE;
-    if (end > platforms + 3) end = platforms + 3;
+    if (end > platforms + 3 + enhanced_home_ribbon_offset())
+        end = platforms + 3 + enhanced_home_ribbon_offset();
     size_t count = (size_t)(end - first);
     bool same = enhanced_grid_prepared && enhanced_grid_first == first &&
                 enhanced_grid_count == count && system_icon_pack == settings_icon_pack_idx;
     for (size_t i = 0; same && i < count; i++) {
         int index = first + (int)i;
-        const char *name = index < platforms ? entries[platform_first + index].name : "";
+        const char *name = enhanced_home_art_key(index, platform_first, platforms);
         same = strcmp(enhanced_grid_names[i], name) == 0;
     }
     if (same) return;
     for (size_t i = 0; i < count; i++) {
         int index = first + (int)i;
-        const char *name = index < platforms ? entries[platform_first + index].name : "";
+        const char *name = enhanced_home_art_key(index, platform_first, platforms);
         strcpy(enhanced_grid_names[i], name);
-        enhanced_grid_icons[i] = name[0] ? system_icon_get(name) : NULL;
+        enum EnhancedHomeItemKind kind = enhanced_home_item_kind(index, platforms);
+        ThemeResourceDescriptor resource;
+        if (kind == ENHANCED_HOME_FAVOURITES || kind == ENHANCED_HOME_PLATFORM)
+            enhanced_grid_icons[i] = system_icon_get(name);
+        else
+            enhanced_grid_icons[i] = theme_resource_resolve(enhanced_theme, name, &resource)
+                                   ? system_icon_load(resource.path, &resource) : NULL;
     }
     enhanced_grid_first = first;
     enhanced_grid_count = count;
@@ -5886,10 +6261,37 @@ static void system_icon_draw(uint16_t *fb, const SystemIcon *icon,
 
 static const char *enhanced_home_label(int index, int platforms) {
     switch (enhanced_home_item_kind(index, platforms)) {
+    case ENHANCED_HOME_FAVOURITES: return tr_or("tab.favourites", "Favourites");
     case ENHANCED_HOME_RECENTS:  return tr("tab.recents");
     case ENHANCED_HOME_APPS:     return tr("tab.apps");
     case ENHANCED_HOME_SETTINGS: return tr("tab.settings");
-    default: return system_display_name(entries[enhanced_home_platform_first() + index].name);
+    default: return system_display_name(entries[enhanced_home_platform_first() + index - enhanced_home_ribbon_offset()].name);
+    }
+}
+
+static void render_favorite_star(uint16_t *fb, int cx, int cy, int unit, uint16_t color) {
+    static const int points[10][2] = {
+        {0, -7}, {2, -2}, {7, -2}, {3, 1}, {5, 6},
+        {0, 3}, {-5, 6}, {-3, 1}, {-7, -2}, {-2, -2}
+    };
+    for (int y = -7 * unit; y < 6 * unit; y++) {
+        int crossings[10], count = 0;
+        for (int i = 0; i < 10; i++) {
+            int j = (i + 1) % 10;
+            int a = points[i][1] * unit, b = points[j][1] * unit;
+            if (!((a <= y && y < b) || (b <= y && y < a))) continue;
+            int x = points[i][0] * unit +
+                    (points[j][0] - points[i][0]) * unit * (y - a) / (b - a);
+            int at = count++;
+            while (at > 0 && crossings[at - 1] > x) {
+                crossings[at] = crossings[at - 1];
+                at--;
+            }
+            crossings[at] = x;
+        }
+        for (int i = 0; i + 1 < count; i += 2)
+            render_fill_rect(fb, cx + crossings[i], cy + y,
+                             crossings[i + 1] - crossings[i] + 1, 1, color);
     }
 }
 
@@ -5898,7 +6300,9 @@ static void enhanced_home_utility_icon(uint16_t *fb, enum EnhancedHomeItemKind k
                                        int cx, int cy, int size, uint16_t color) {
     int unit = size / 14;
     if (unit < 1) return;
-    if (kind == ENHANCED_HOME_RECENTS) {
+    if (kind == ENHANCED_HOME_FAVOURITES) {
+        render_favorite_star(fb, cx, cy, unit, color);
+    } else if (kind == ENHANCED_HOME_RECENTS) {
         render_rounded_rect(fb, cx - 5 * unit, cy - 5 * unit, 10 * unit,
                             10 * unit, 3 * unit, color);
         render_rounded_rect(fb, cx - 4 * unit, cy - 4 * unit, 8 * unit,
@@ -5921,17 +6325,57 @@ static void enhanced_home_utility_icon(uint16_t *fb, enum EnhancedHomeItemKind k
 }
 
 #define RA_SD_DIRECTORY SDCARD_BASE "/cubegm/enhanced/ra"
-enum { RA_AVATAR_EDGE = 40 };
+enum { RA_AVATAR_EDGE = 64, RA_TROPHY_EDGE = 28 };
 static RaProfile ra_home_profile;
 static bool ra_home_profile_valid;
+static int ra_home_lab_count = -1;
+static int read_ra_lab_home_count(void);
 static uint16_t ra_avatar_pixels[RA_AVATAR_EDGE * RA_AVATAR_EDGE];
 static uint8_t ra_avatar_alpha[RA_AVATAR_EDGE * RA_AVATAR_EDGE];
 static SystemIcon ra_avatar_icon;
+static uint16_t ra_trophy_pixels[RA_TROPHY_EDGE * RA_TROPHY_EDGE];
+static uint8_t ra_trophy_alpha[RA_TROPHY_EDGE * RA_TROPHY_EDGE];
+static SystemIcon ra_trophy_icon;
+
+static void load_ra_trophy(void) {
+    ra_trophy_icon = (SystemIcon){
+        .pixels = ra_trophy_builtin_pixels,
+        .alpha = ra_trophy_builtin_alpha,
+        .width = RA_TROPHY_EDGE,
+        .height = RA_TROPHY_EDGE
+    };
+    if (!enhanced_theme || !settings_graphical_home) return;
+    ThemeResourceDescriptor resource;
+    if (!theme_resource_resolve(enhanced_theme, "ra.trophy", &resource)) return;
+    int width = 0, height = 0;
+    unsigned char *rgba = enhanced_decode_image(&resource, &width, &height, 4);
+    if (!rgba) return;
+    int edge = width > height ? width : height;
+    int w = width * RA_TROPHY_EDGE / edge;
+    int h = height * RA_TROPHY_EDGE / edge;
+    if (w < 1) w = 1;
+    if (h < 1) h = 1;
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            int source = (y * height / h * width + x * width / w) * 4;
+            unsigned r = rgba[source], g = rgba[source + 1], b = rgba[source + 2];
+            ra_trophy_pixels[y * w + x] =
+                (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+            ra_trophy_alpha[y * w + x] = rgba[source + 3];
+        }
+    }
+    stbi_image_free(rgba);
+    ra_trophy_icon = (SystemIcon){
+        .pixels = ra_trophy_pixels, .alpha = ra_trophy_alpha, .width = w, .height = h
+    };
+}
 
 static void load_ra_home(const char *directory) {
+    ra_home_lab_count = read_ra_lab_home_count();
     ra_home_profile_valid = ra_profile_read(directory, &ra_home_profile);
     ra_avatar_icon = (SystemIcon){0};
-    if (!ra_home_profile_valid || !ra_home_profile.avatar) return;
+    if (!ra_home_profile_valid) return;
+    if (!ra_home_profile.avatar) return;
     char path[MAX_PATH_LEN];
     int length = snprintf(path, sizeof path, "%s/avatar.png", directory);
     if (length <= 0 || (size_t)length >= sizeof path) return;
@@ -5956,38 +6400,40 @@ static void load_ra_home(const char *directory) {
     ra_avatar_icon.height = h;
 }
 
+static void render_ra_trophy(uint16_t *fb, int x, int y, int size) {
+    if (ra_trophy_icon.pixels)
+        system_icon_draw(fb, &ra_trophy_icon, x, y, size, size);
+}
+
 static void render_ra_home(uint16_t *fb) {
-    if (!ra_home_profile_valid) return;
-    int icon = UI_S(34), gap = UI_S(8), trophy = UI_S(14);
+    if (!ra_home_profile_valid && ra_home_lab_count < 0) return;
+    int icon = UI_S(50), gap = UI_S(8), trophy = UI_S(24);
     int y = UI_S(39), right = SCREEN_WIDTH - UI_S(24);
-    int text = font_measure_text(ra_home_profile.username);
+    int text = ra_home_profile_valid ? font_measure_text(ra_home_profile.username) : 0;
     int max_text = SCREEN_WIDTH / 3;
     if (text > max_text) text = max_text;
-    const char *pending_count = "0";
-    int count_width = font_measure_text(pending_count);
+    char count[32];
+    if (ra_home_lab_count >= 0) snprintf(count, sizeof count, "%d", ra_home_lab_count);
+    else strcpy(count, "0");
+    int count_width = font_measure_text(count);
     int left_width = gap + trophy + gap + count_width + gap;
     int right_width = gap + icon + gap + text + gap;
     int right_left = right - right_width;
 
     render_rounded_rect_alpha(fb, UI_S(24), y, left_width, icon + gap,
                               gap, COLOR_BG, 216);
-    render_rounded_rect_alpha(fb, right_left, y, right_width, icon + gap,
-                              gap, COLOR_BG, 216);
+    if (ra_home_profile_valid)
+        render_rounded_rect_alpha(fb, right_left, y, right_width, icon + gap,
+                                  gap, COLOR_BG, 216);
 
     int cup = UI_S(24) + gap;
     int top = y + (icon + gap - trophy) / 2;
-    int line = UI_S(2);
-    render_rounded_rect(fb, cup + line, top, trophy - line * 2,
-                        trophy * 2 / 3, line, COLOR_TEXT);
-    render_fill_rect(fb, cup, top + line, trophy, line, COLOR_TEXT);
-    render_fill_rect(fb, cup + (trophy - line) / 2, top + trophy / 2,
-                     line, trophy / 2, COLOR_TEXT);
-    render_fill_rect(fb, cup + line, top + trophy - line,
-                     trophy - line * 2, line, COLOR_TEXT);
+    render_ra_trophy(fb, cup, top, trophy);
     int count_x = cup + trophy + gap;
     int ty = y + (icon + gap - font_get_size()) / 2;
     font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, count_x, ty,
-                   pending_count, COLOR_DISABLED);
+                   count, ra_home_lab_count >= 0 ? COLOR_TEXT : COLOR_DISABLED);
+    if (!ra_home_profile_valid) return;
 
     int ax = right_left + gap, ay = y + gap / 2;
     if (ra_avatar_icon.pixels) {
@@ -6007,6 +6453,7 @@ static void render_ra_home(uint16_t *fb) {
 }
 
 static void render_enhanced_home(uint16_t *fb) {
+    const ThemePresentation *theme = theme_resource_presentation(enhanced_theme);
     float progress = 1.0f;
     if (enhanced_home_frame < SYSTEM_CAROUSEL_FRAMES)
         progress = (float)enhanced_home_frame / SYSTEM_CAROUSEL_FRAMES;
@@ -6042,15 +6489,16 @@ static void render_enhanced_home(uint16_t *fb) {
         int y = center_y - size / 2;
         if (active)
             render_rounded_rect_alpha(fb, x - padding, y - padding, size + 2 * padding,
-                                      size + 2 * padding, UI_S(9), COLOR_SELECT_BG, 140);
+                                      size + 2 * padding, UI_S(9), COLOR_SELECT_BG,
+                                      theme ? theme->home_selection_opacity : 140);
 
         uint16_t color = active ? COLOR_SELECT_TEXT : COLOR_TEXT;
         SystemIcon *icon = enhanced_grid_icons[slot];
-        if (index >= platforms) {
-            enhanced_home_utility_icon(fb, enhanced_home_item_kind(index, platforms),
-                                       center, center_y, size, color);
-        } else if (icon) {
+        enum EnhancedHomeItemKind kind = enhanced_home_item_kind(index, platforms);
+        if (icon) {
             system_icon_draw(fb, icon, x, y, size, size);
+        } else if (kind != ENHANCED_HOME_PLATFORM) {
+            enhanced_home_utility_icon(fb, kind, center, center_y, size, color);
         } else {
             const char *label = enhanced_home_label(index, platforms);
             unsigned char initial = (unsigned char)label[0];
@@ -6265,6 +6713,10 @@ static void fit_enhanced_title(char *output, size_t capacity, const char *name,
             high = middle;
         }
     }
+    if (capacity > 3 && keep >= capacity - 3) {
+        keep = capacity - 4;
+        while (keep && ((unsigned char)name[keep] & 0xc0) == 0x80) keep--;
+    }
     snprintf(output, capacity, "%.*s...", (int)keep, name);
 }
 
@@ -6290,33 +6742,155 @@ static int coverflow_neighbors(void) {
     return theme ? (int)theme->coverflow_neighbors : 2;
 }
 
+static char collection_title[FILELIST_MAX_FIELD + 1];
+static char collection_fields[FILELIST_DETAIL_COUNT][FILELIST_MAX_FIELD + 1];
+
+static const char *collection_detail_value(int field) {
+    return collection_fields[field];
+}
+
+static void accept_collection_metadata(void *ctx, const char *filename, const char *title,
+                                       const char *const *details) {
+    if (strcmp(ctx, filename)) return;
+    if (title[0] && !collection_title[0])
+        snprintf(collection_title, sizeof collection_title, "%s", title);
+    if (!details) return;
+    for (int i = 0; i < FILELIST_DETAIL_COUNT; i++)
+        if (collection_fields[i][0]) return;
+    for (int i = 0; i < FILELIST_DETAIL_COUNT; i++)
+        snprintf(collection_fields[i], sizeof collection_fields[i], "%s", details[i]);
+}
+
+static void prepare_collection_metadata(const char *rom, const char *fallback) {
+    collection_title[0] = 0;
+    memset(collection_fields, 0, sizeof collection_fields);
+    char platform[64], csv[MAX_PATH_LEN];
+    if (collection_platform(platform, sizeof platform, rom)) {
+        int n = snprintf(csv, sizeof csv, "%s/%s/filelist.csv", ROMS_PATH, platform);
+        /* Match P6's platform-root-only CSV convention. */
+        size_t root = strlen(ROMS_PATH);
+        const char *relative = rom + root + 1;
+        const char *name = strchr(relative, '/');
+        if (n > 0 && (size_t)n < sizeof csv && name && !strchr(name + 1, '/') &&
+            !filelist_read(csv, accept_collection_metadata, (void *)(name + 1))) {
+            collection_title[0] = 0;
+            memset(collection_fields, 0, sizeof collection_fields);
+        }
+    }
+    const char *title = collection_title[0] ? collection_title : fallback;
+    fit_enhanced_title(coverflow_title_text, sizeof coverflow_title_text, title,
+                       SCREEN_WIDTH - UI_S(40));
+    coverflow_title_width = font_measure_text(coverflow_title_text);
+    fit_enhanced_title(details_title_text, sizeof details_title_text, title,
+                       SCREEN_WIDTH - CONTENT_X - UI_S(80));
+    struct stat st;
+    p9_rom_available = rom && stat(rom, &st) == 0 && S_ISREG(st.st_mode);
+    selected_favorite = rom && favorites_is_favorited_path(rom);
+}
+
+static bool coverflow_apps;
+static int coverflow_collection;
+static unsigned coverflow_apps_generation;
+static Thumbnail coverflow_app_art[BOXART_FLOW_SLOTS];
+typedef struct {
+    char text[96];
+    int width;
+} AppCardCaption;
+static AppCardCaption coverflow_app_captions[BOXART_FLOW_SLOTS][3];
+
+static int coverflow_spacing(const ThemePresentation *theme);
+
+static int coverflow_card_width(const ThemePresentation *theme, int width, bool selected,
+                                bool distant) {
+    if (selected) return width;
+    int scale = theme ? (int)theme->coverflow_side_scale_percent : 66;
+    if (distant) scale = scale * 3 / 4;
+    int margin = 2 * (coverflow_spacing(theme) - width / 2 - UI_S(12));
+    int scaled = width * scale / 100;
+    return scaled < margin ? scaled : margin;
+}
+
+static void prepare_app_captions(const char *key, AppCardCaption captions[3]) {
+    const char *name = app_label(key);
+    const ThemePresentation *theme = theme_resource_presentation(enhanced_theme);
+    int central_width = SCREEN_WIDTH * 24 / 100;
+    for (int i = 0; i < 3; i++) {
+        int available = coverflow_card_width(theme, central_width, i == 0, i == 2) - UI_S(12);
+        font_set_render_scale(i == 0 ? 85 : 70);
+        fit_enhanced_title(captions[i].text, sizeof captions[i].text, name, available);
+        captions[i].width = font_measure_text(captions[i].text);
+    }
+    font_set_render_scale(100);
+}
+
+static const Thumbnail *prepare_app_cover(const char *key, Thumbnail *cover) {
+    ThemeResourceDescriptor resource;
+    char id[THEME_RESOURCE_ID_MAX];
+    int n = snprintf(id, sizeof id, "app.%s.icon", key);
+    if (n < 0 || (size_t)n >= sizeof id ||
+        !theme_resource_resolve(enhanced_theme, id, &resource)) return NULL;
+    SystemIcon *icon = system_icon_load(resource.path, &resource);
+    if (!icon) return NULL;
+    *cover = (Thumbnail){
+        .data = icon->pixels, .alpha = icon->alpha,
+        .width = icon->width, .height = icon->height
+    };
+    return cover;
+}
+
 static bool coverflow_animating(void) {
-    return enhanced_library_view() && !enhanced_details_view() &&
+    return (enhanced_apps_view() || (enhanced_favorites_view() && !enhanced_details_view() && !enhanced_achievements_view()) ||
+           (enhanced_library_view() && !enhanced_details_view() && !enhanced_achievements_view())) &&
            coverflow_frame < SYSTEM_CAROUSEL_FRAMES;
 }
 
-/* Resolve the visible span on selection or listing changes. Cached pointers
- * remain valid while the span is painted. It never exceeds the LRU capacity. */
+/* Prepare a bounded card window for the active collection before drawing. */
+static void prepare_cover_placeholder(void) {
+    if (cover_placeholder_probed || !enhanced_theme) return;
+    cover_placeholder_probed = true;
+    ThemeResourceDescriptor resource;
+    if (theme_resource_resolve(enhanced_theme, "cover.placeholder", &resource))
+        cover_placeholder_icon = system_icon_load(resource.path, &resource);
+}
+
 static void prepare_enhanced_library(bool theme_changed) {
-    bool active = enhanced_library_view();
-    bool new_directory = active && strcmp(coverflow_directory, current_path) != 0;
-    if (theme_changed || new_directory || ((!active || entry_count <= 0) && coverflow_directory[0])) {
+    bool apps = enhanced_apps_view();
+    int collection = enhanced_favorites_view() ? 1 : enhanced_recents_view() ? 2 : 0;
+    bool active = apps || collection || enhanced_library_view();
+    bool new_collection = active && (apps != coverflow_apps || collection != coverflow_collection ||
+        (collection && coverflow_title_generation != filelist_scan_generation) ||
+        strcmp(coverflow_directory, current_path) != 0 ||
+        (apps && coverflow_apps_generation != apps_scan_generation));
+    if (theme_changed || new_collection || ((!active || entry_count <= 0) && coverflow_directory[0])) {
         if (boxart_bounded) boxart_clear();
         coverflow_directory[0] = 0;
         coverflow_target = -1;
         coverflow_frame = SYSTEM_CAROUSEL_FRAMES;
         coverflow_first = coverflow_last = 0;
     }
+    coverflow_apps = apps;
+    coverflow_collection = collection;
+    coverflow_apps_generation = apps_scan_generation;
+    if (active && !apps && !settings_menu_active) prepare_cover_placeholder();
     if (!active || entry_count <= 0) return;
     snprintf(coverflow_directory, sizeof coverflow_directory, "%s", current_path);
     if (selected_index < 0) selected_index = 0;
     if (selected_index >= entry_count) selected_index = entry_count - 1;
 
-    bool motion = enhanced_home_motion_enabled() && !enhanced_details_view();
+    bool motion = collection != 2 && enhanced_home_motion_enabled() && !enhanced_details_view() && !enhanced_achievements_view();
     bool moving = coverflow_target >= 0 && coverflow_target != selected_index && motion;
-    if (coverflow_target != selected_index || coverflow_title_generation != filelist_scan_generation) {
-        prepare_coverflow_title(&entries[selected_index]);
-        coverflow_title_generation = filelist_scan_generation;
+    if (coverflow_target != selected_index || (!apps && coverflow_title_generation != filelist_scan_generation)) {
+        if (apps) {
+            fit_enhanced_title(coverflow_title_text, sizeof coverflow_title_text,
+                               app_label(entries[selected_index].name), SCREEN_WIDTH - UI_S(40));
+            coverflow_title_width = font_measure_text(coverflow_title_text);
+        } else if (collection) {
+            prepare_collection_metadata(collection_game_path(selected_index), entries[selected_index].name);
+            coverflow_title_generation = filelist_scan_generation;
+        } else {
+            prepare_coverflow_title(&entries[selected_index]);
+            coverflow_title_generation = filelist_scan_generation;
+        }
     }
     if (coverflow_target != selected_index) {
         float start = moving ? coverflow_visible : (float)selected_index;
@@ -6330,22 +6904,25 @@ static void prepare_enhanced_library(bool theme_changed) {
         coverflow_frame = SYSTEM_CAROUSEL_FRAMES;
     }
 
-    int neighbors = coverflow_neighbors();
-    /* Keep the union until the next selection. Settling the animation should
-     * not schedule additional probes or shift cache ownership. */
+    int neighbors = collection == 2 ? 0 : coverflow_neighbors();
     int first = (int)floorf(coverflow_from) - neighbors;
     int last = (int)ceilf(coverflow_from) + neighbors + 1;
     if (first > selected_index - neighbors) first = selected_index - neighbors;
     if (last < selected_index + neighbors + 1) last = selected_index + neighbors + 1;
     if (first < 0) first = 0;
     if (last > entry_count) last = entry_count;
-    if (first == coverflow_first && last == coverflow_last && !new_directory && !theme_changed)
+    if (first == coverflow_first && last == coverflow_last && !new_collection && !theme_changed)
         return;
     for (int i = first; i < last; i++) {
-        char path[1024];
-        int n = snprintf(path, sizeof path, "%s/%s", current_path, entries[i].name);
-        coverflow_images[i - first] = !entries[i].is_dir && n > 0 && (size_t)n < sizeof path
-                                     ? boxart_get(path, true) : NULL;
+        if (apps) {
+            prepare_app_captions(entries[i].name, coverflow_app_captions[i - first]);
+            coverflow_images[i - first] =
+                prepare_app_cover(entries[i].name, &coverflow_app_art[i - first]);
+        } else {
+            char path[1024];
+            coverflow_images[i - first] = !entries[i].is_dir && selected_game_path(i, path, sizeof path)
+                                         ? boxart_get(path, true) : NULL;
+        }
     }
     coverflow_first = first;
     coverflow_last = last;
@@ -6368,6 +6945,25 @@ static int coverflow_spacing(const ThemePresentation *theme) {
     return spacing;
 }
 
+static void render_app_cover_fallback(uint16_t *fb, const char *key, int x, int y,
+                                      int size, uint16_t color) {
+    if (strcmp(key, "usbmode") != 0 || size < 14) {
+        enhanced_home_utility_icon(fb, ENHANCED_HOME_APPS, x, y, size, color);
+        return;
+    }
+
+    int u = size / 14;
+    render_fill_rect(fb, x - u / 2, y - 5 * u, u, 10 * u, color);
+    render_fill_rect(fb, x - 4 * u, y - u, 8 * u, u, color);
+    render_fill_rect(fb, x - 4 * u, y - 3 * u, u, 3 * u, color);
+    render_fill_rect(fb, x + 3 * u, y - 3 * u, u, 3 * u, color);
+    render_rounded_rect(fb, x - 5 * u, y - 4 * u, 3 * u, 3 * u, u, color);
+    render_fill_rect(fb, x + 2 * u, y - 4 * u, 3 * u, 3 * u, color);
+    render_rounded_rect(fb, x - u * 2, y + 3 * u, u * 4, u * 4, u * 2, color);
+    for (int step = 0; step < 3 * u; step++)
+        render_fill_rect(fb, x - step, y - 6 * u + step, 2 * step + 1, 1, color);
+}
+
 static void render_coverflow_item(uint16_t *fb, int index, float visual) {
     if (index < coverflow_first || index >= coverflow_last) return;
     float distance = (float)index - visual;
@@ -6379,13 +6975,9 @@ static void render_coverflow_item(uint16_t *fb, int index, float visual) {
     int center = SCREEN_WIDTH / 2 + (int)(distance * spacing);
     int width = SCREEN_WIDTH * 24 / 100;
     int height = SCREEN_HEIGHT * 47 / 100;
+    int scaled_width = coverflow_card_width(theme, width, selected, depth > 1.1f);
+    if (scaled_width <= 0) return;
     if (!selected) {
-        int scale = theme ? (int)theme->coverflow_side_scale_percent : 66;
-        if (depth > 1.1f) scale = scale * 3 / 4;
-        int margin = 2 * (spacing - width / 2 - UI_S(12));
-        int scaled_width = width * scale / 100;
-        if (scaled_width > margin) scaled_width = margin;
-        if (scaled_width <= 0) return;
         height = height * scaled_width / width;
         width = scaled_width;
     }
@@ -6400,11 +6992,46 @@ static void render_coverflow_item(uint16_t *fb, int index, float visual) {
     int y = SCREEN_HEIGHT * 44 / 100 - height / 2 + (selected ? 0 : (int)(depth * UI_S(7)));
     int x = center - width / 2;
     const Thumbnail *cover = coverflow_images[index - coverflow_first];
+    if (coverflow_apps) {
+        render_rounded_rect_alpha(fb, x - UI_S(4), y - UI_S(4), width + UI_S(8),
+                                  height + UI_S(8), UI_S(9), COLOR_SELECT_BG,
+                                  selected ? 230 : 66);
+        render_rounded_rect(fb, x - UI_S(2), y - UI_S(2), width + UI_S(4),
+                            height + UI_S(4), UI_S(8), COLOR_LEGEND_BG);
+        if (selected)
+            render_rounded_rect_alpha(fb, x - UI_S(2), y - UI_S(2), width + UI_S(4),
+                                      height + UI_S(4), UI_S(8), COLOR_SELECT_BG, 42);
+        int inset = width / 5;
+        int art_height = height * 64 / 100;
+        uint16_t color = COLOR_LEGEND;
+        if (cover)
+            render_thumbnail_contained(fb, cover, x + inset, y + UI_S(8),
+                                       width - 2 * inset, art_height);
+        else
+            render_app_cover_fallback(fb, entries[index].name, center,
+                                      y + art_height / 2 + UI_S(8), width - 2 * inset, color);
+        int caption_width = width - UI_S(12);
+        if (caption_width > 0) {
+            int kind = selected ? 0 : depth > 1.1f ? 2 : 1;
+            const AppCardCaption *caption = &coverflow_app_captions[index - coverflow_first][kind];
+            int label_width = caption->width < caption_width ? caption->width : caption_width;
+            int label_x = center - label_width / 2;
+            int label_y = y + height * 76 / 100;
+            font_set_render_scale(selected ? 85 : 70);
+            font_draw_text_clipped(fb, SCREEN_WIDTH, SCREEN_HEIGHT, label_x, label_y,
+                                   caption->text, color, label_x, label_y, label_width, ITEM_HEIGHT);
+            font_set_render_scale(100);
+        }
+        return;
+    }
     render_rounded_rect_alpha(fb, x - UI_S(4), y - UI_S(4),
                               width + UI_S(8), height + UI_S(8), UI_S(8),
-                              selected ? COLOR_SELECT_BG : COLOR_BG, selected ? 142 : 120);
+                              selected ? COLOR_SELECT_BG : COLOR_BG,
+                              selected ? (theme ? theme->coverflow_selection_opacity : 142) : 120);
     if (cover) {
         render_thumbnail_contained(fb, cover, x, y, width, height);
+    } else if (cover_placeholder_icon) {
+        system_icon_draw(fb, cover_placeholder_icon, x, y, width, height);
     } else {
         /* A card silhouette works with every pack and costs no texture memory. */
         int line = width / 5;
@@ -6419,15 +7046,7 @@ static void render_coverflow_item(uint16_t *fb, int index, float visual) {
 static float details_cover_start_offset;
 static int details_cover_transition_frame = SYSTEM_CAROUSEL_FRAMES;
 
-static void render_enhanced_library(uint16_t *fb) {
-    render_header(fb, system_display_name(get_basename(current_path)));
-    if (entry_count <= 0) {
-        const char *message = tr_or("enhanced.library.empty", "No games in this collection");
-        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, (SCREEN_WIDTH - font_measure_text(message)) / 2,
-                       SCREEN_HEIGHT / 2, message, COLOR_TEXT);
-        render_legend(fb, LEGEND_X_NONE, 0, 0);
-        return;
-    }
+static void render_coverflow_cards(uint16_t *fb) {
     float progress = 1.0f;
     if (coverflow_frame < SYSTEM_CAROUSEL_FRAMES) {
         coverflow_frame++;
@@ -6442,8 +7061,60 @@ static void render_enhanced_library(uint16_t *fb) {
         if (at != selected_index) render_coverflow_item(fb, at, coverflow_visible);
     }
     render_coverflow_item(fb, selected_index, coverflow_visible);
+}
+
+static void render_enhanced_library(uint16_t *fb) {
+    bool favorites = enhanced_favorites_view();
+    render_header(fb, favorites ? tr("folder.favourites") : system_display_name(get_basename(current_path)));
+    if (entry_count <= 0) {
+        const char *message = favorites
+            ? tr_or("enhanced.favorites.empty", "No favorites yet")
+            : tr_or("enhanced.library.empty", "No games in this collection");
+        if (favorites)
+            enhanced_home_utility_icon(fb, ENHANCED_HOME_FAVOURITES, SCREEN_WIDTH / 2,
+                                       SCREEN_HEIGHT / 3, UI_S(70), COLOR_TEXT);
+        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, (SCREEN_WIDTH - font_measure_text(message)) / 2,
+                       SCREEN_HEIGHT / 2, message, COLOR_TEXT);
+        if (favorites) {
+            const char *tip = tr_or("enhanced.favorites.tip", "Use Y in Game Details to add a favorite");
+            font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT,
+                           (SCREEN_WIDTH - font_measure_text(tip)) / 2,
+                           SCREEN_HEIGHT / 2 + ITEM_HEIGHT, tip, COLOR_TEXT);
+        }
+        if (favorites)
+            font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, UI_S(22), SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(5),
+                           tr_or("enhanced.recents.back", "B Back"), COLOR_LEGEND);
+        else render_legend(fb, LEGEND_X_NONE, 0, 0);
+        return;
+    }
+    render_coverflow_cards(fb);
     coverflow_title(fb, SCREEN_HEIGHT * 76 / 100);
-    render_legend(fb, LEGEND_X_NONE, 1, 1);
+    if (favorites)
+        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, UI_S(22), SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(5),
+                       tr_or("enhanced.favorites.actions", "A Details   B Back"), COLOR_LEGEND);
+    else render_legend(fb, LEGEND_X_NONE, 1, 1);
+}
+
+static void render_enhanced_apps(uint16_t *fb) {
+    render_header(fb, tr("tab.apps"));
+    if (entry_count > 0) {
+        render_coverflow_cards(fb);
+        coverflow_title(fb, SCREEN_HEIGHT * 76 / 100);
+        char position[32];
+        snprintf(position, sizeof position, "%d / %d", selected_index + 1, entry_count);
+        int x = SCREEN_WIDTH - UI_S(22) - font_measure_text(position);
+        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, x,
+                       SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(5), position, COLOR_LEGEND);
+    } else {
+        const char *message = tr_or("enhanced.apps.empty", "No applications available");
+        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, (SCREEN_WIDTH - font_measure_text(message)) / 2,
+                       SCREEN_HEIGHT / 2, message, COLOR_TEXT);
+    }
+    const char *hint = entry_count > 0
+        ? tr_or("enhanced.apps.controls", "A Open    B Back")
+        : tr_or("enhanced.details.achievement_back", "B Back");
+    font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, UI_S(22),
+                   SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(5), hint, COLOR_LEGEND);
 }
 
 static int details_playable_neighbor(int index, int direction) {
@@ -6462,15 +7133,382 @@ static void render_details_chevron(uint16_t *fb, int x, int direction) {
     }
 }
 
-static void render_enhanced_game_details(uint16_t *fb) {
-    if (selected_index < 0 || selected_index >= entry_count) return;
+static int details_recent_rank(int index) {
+    char path[sizeof ((RecentGame *)0)->full_path];
+    if (!selected_game_path(index, path, sizeof path)) return -1;
+    const RecentGame *recent = recent_games_get_list();
+    for (int i = 0; i < recent_games_get_count(); i++)
+        if (strcmp(path, recent[i].full_path) == 0) return i;
+    return -1;
+}
+
+static void render_details_text(uint16_t *fb, const char *text, int x, int y,
+                                int width, int height, uint16_t color) {
+    font_draw_text_clipped(fb, SCREEN_WIDTH, SCREEN_HEIGHT, x, y, text,
+                           color, x, y, width, height);
+}
+
+static void render_details_description(uint16_t *fb, const char *description,
+                                       int x, int y, int width, int step, int bottom) {
+    char line[RA_GAME_DESCRIPTION_MAX + 1];
+    while (*description && y + step <= bottom) {
+        size_t length = 0, space = 0;
+        for (size_t end = 0; description[end];) {
+            do { end++; } while (((unsigned char)description[end] & 0xc0) == 0x80);
+            if (end >= sizeof line) break;
+            snprintf(line, sizeof line, "%.*s", (int)end, description);
+            if (font_measure_text(line) > width) break;
+            if (description[end] == ' ') space = end;
+            length = end;
+        }
+        if (!length) break;
+        if (description[length] && space) length = space;
+        snprintf(line, sizeof line, "%.*s", (int)length, description);
+        if (y + 2 * step > bottom && description[length]) {
+            while (length) {
+                snprintf(line, sizeof line, "%.*s...", (int)length, description);
+                if (font_measure_text(line) <= width) break;
+                do { length--; } while (((unsigned char)description[length] & 0xc0) == 0x80);
+            }
+            if (!length) break;
+        }
+        render_details_text(fb, line, x, y, width, step, COLOR_TEXT);
+        description += length;
+        while (*description == ' ') description++;
+        y += step;
+    }
+}
+
+typedef struct {
+    time_t last;
+    long seconds, last_seconds;
+    int runs;
+} DetailsPlayStats;
+
+static DetailsPlayStats details_play_stats;
+static unsigned details_stats_generation;
+static int details_stats_index = -1;
+
+static void prepare_details_metrics(void) {
+    if (!enhanced_details_view() && !enhanced_achievements_view() && !enhanced_recents_view()) {
+        details_stats_index = -1;
+        return;
+    }
+    if (details_stats_index == selected_index &&
+        details_stats_generation == filelist_scan_generation) return;
+    details_stats_index = selected_index;
+    details_stats_generation = filelist_scan_generation;
+    details_play_stats = (DetailsPlayStats){0};
+    if (selected_index < 0 || selected_index >= entry_count || entries[selected_index].is_dir) return;
+
+    char path[MAX_PATH_LEN];
+    if (!selected_game_path(selected_index, path, sizeof path)) return;
+    FILE *file = fopen(PLAY_SESSIONS_PATH, "r");
+    char line[MAX_PATH_LEN + 96];
+    while (file && fgets(line, sizeof line, file)) {
+        time_t when;
+        long seconds;
+        const char *session_path = parse_play_session(line, &when, &seconds);
+        if (!session_path || strcmp(session_path, path)) continue;
+        if (details_play_stats.runs < INT_MAX) details_play_stats.runs++;
+        if (seconds <= LONG_MAX - details_play_stats.seconds)
+            details_play_stats.seconds += seconds;
+        if (when >= details_play_stats.last) {
+            details_play_stats.last = when;
+            details_play_stats.last_seconds = seconds;
+        }
+    }
+    if (file) fclose(file);
+    long recorded_total = playtime_lookup(path);
+    if (recorded_total > 0) details_play_stats.seconds = recorded_total;
+}
+
+static void format_details_duration(char *out, size_t size, long seconds) {
+    if (seconds >= 3600) snprintf(out, size, "%ldh %02ldm", seconds / 3600, seconds / 60 % 60);
+    else if (seconds >= 60) snprintf(out, size, "%ldm %02lds", seconds / 60, seconds % 60);
+    else snprintf(out, size, "%lds", seconds);
+}
+
+static void render_details_information(uint16_t *fb, int index, int y) {
+    const int x = SCREEN_WIDTH * 44 / 100;
+    const int width = SCREEN_WIDTH - x - UI_S(30);
+    const int step = font_get_size() + UI_S(3);
+    const int bottom = SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(34);
+    char line[FILELIST_MAX_FIELD + 84];
+    char date[16];
+    struct tm local;
+    if (details_play_stats.last > 0 && localtime_r(&details_play_stats.last, &local) &&
+        strftime(date, sizeof date, "%Y-%m-%d", &local)) {
+        snprintf(line, sizeof line, "%s: %s",
+                 tr_or("enhanced.details.last_played", "Last played"), date);
+        render_details_text(fb, line, x, y, width, step, COLOR_HEADER);
+        y += step;
+    } else {
+        int recent = details_recent_rank(index);
+        if (recent >= 0) {
+            const char *status = recent == 0 ? tr_or("enhanced.details.last_played", "Last played")
+                                             : tr_or("enhanced.details.in_recents", "In Recents");
+            render_details_text(fb, status, x, y, width, step, COLOR_HEADER);
+            y += step;
+        }
+    }
+
+    const char *platform = enhanced_settings_navigation.state.platform_id;
+    const char *rom_path = collection_game_path(index);
+    const char *rom_name = rom_path ? get_basename(rom_path) : entries[index].name;
+    const char *dot = strrchr(rom_name, '.');
+    char format[24] = "";
+    if (dot && dot != rom_name && dot[1]) {
+        for (size_t i = 0; dot[i + 1] && i < sizeof format - 1; i++)
+            format[i] = (char)toupper((unsigned char)dot[i + 1]);
+    }
+    const char *platform_name = system_display_name(*platform ? platform : get_basename(current_path));
+    snprintf(line, sizeof line, "%s%s%s", platform_name, *format ? " / " : "", format);
+    render_details_text(fb, line, x, y, width, step, COLOR_TEXT);
+    y += step;
+    snprintf(line, sizeof line, "%s: %s", tr_or("enhanced.details.rom", "ROM"),
+             rom_name);
+    render_details_text(fb, line, x, y, width, step, COLOR_TEXT);
+    y += step;
+
+    if (details_play_stats.seconds > 0) {
+        char total[32], last[32];
+        format_details_duration(total, sizeof total, details_play_stats.seconds);
+        snprintf(line, sizeof line, "%s: %s",
+                 tr_or("enhanced.details.playtime", "Total"), total);
+        if (details_play_stats.runs > 0) {
+            size_t length = strlen(line);
+            const char *unit = details_play_stats.runs == 1
+                             ? tr_or("enhanced.details.session", "session")
+                             : tr_or("enhanced.details.sessions", "sessions");
+            snprintf(line + length, sizeof line - length, " / %d %s",
+                     details_play_stats.runs, unit);
+        }
+        render_details_text(fb, line, x, y, width, step, COLOR_TEXT);
+        y += step;
+        if (details_play_stats.last_seconds > 0) {
+            format_details_duration(last, sizeof last, details_play_stats.last_seconds);
+            snprintf(line, sizeof line, "%s: %s",
+                     tr_or("enhanced.details.last_session", "Last session"), last);
+            render_details_text(fb, line, x, y, width, step, COLOR_TEXT);
+            y += step;
+        }
+    }
+    bool collection = viewing_recents || viewing_favourites;
+    uint32_t offset = !collection && filelist_detail_offsets ? filelist_detail_offsets[index] : 0;
+    if (!offset && !collection) return;
+
+    const char *labels[FILELIST_DESCRIPTION] = {
+        tr_or("enhanced.details.original_title", "Original title"),
+        tr_or("enhanced.details.release_date", "Release date"),
+        tr_or("enhanced.details.developer", "Developer"),
+        tr_or("enhanced.details.publisher", "Publisher"),
+        tr_or("enhanced.details.genre", "Genre"),
+        tr_or("enhanced.details.players", "Players")
+    };
+    const char *value = collection ? NULL : filelist_details + offset - 1;
+    for (int i = 0; i < FILELIST_DESCRIPTION; i++) {
+        if (collection) value = collection_detail_value(i);
+        if (*value && y + step <= bottom) {
+            snprintf(line, sizeof line, "%s: %s", labels[i], value);
+            render_details_text(fb, line, x, y, width, step, COLOR_TEXT);
+            y += step;
+        }
+        if (!collection) value += strlen(value) + 1;
+    }
+    if (collection) value = collection_detail_value(FILELIST_DESCRIPTION);
+    if (*value && y + 2 * step <= bottom) {
+        y += UI_S(5);
+        render_details_text(fb, tr_or("enhanced.details.description", "Description"),
+                            x, y, width, step, COLOR_HEADER);
+        render_details_description(fb, value, x, y + step, width, step, bottom);
+    }
+}
+
+#include "ra_lab_gallery.h"
+
+static RaGame details_achievements;
+static bool details_achievements_valid;
+static size_t details_achievement_index;
+static unsigned details_achievement_generation;
+static int details_achievement_game = -1;
+static char details_achievement_path[sizeof current_path + sizeof entries[0].name];
+
+static bool details_identity_matches(void *context, const char *platform) {
+    (void)context;
+    return strcmp(platform, enhanced_settings_navigation.state.platform_id) == 0;
+}
+
+static bool details_game_matches(void *context, const char *platform, const char *game) {
+    return details_identity_matches(context, platform) &&
+           strcmp(game, enhanced_settings_navigation.state.game_id) == 0;
+}
+
+static bool details_ra_set_available(void *context, const char *platform, const char *game) {
+    return details_achievements_valid && details_game_matches(context, platform, game);
+}
+
+static const NavCatalog details_ra_catalog = {
+    .platform_exists = details_identity_matches,
+    .game_exists = details_game_matches,
+    .ra_set_valid = details_ra_set_available
+};
+
+static void prepare_details_achievements(const char *sd_root) {
+    if (!enhanced_details_view() && !enhanced_achievements_view() && !enhanced_recents_view()) {
+        if (!settings_menu_active) {
+            details_achievement_game = -1;
+            details_achievements_valid = false;
+        }
+        return;
+    }
+    if (selected_index == details_achievement_game &&
+        filelist_scan_generation == details_achievement_generation) return;
+    details_achievement_game = selected_index;
+    details_achievement_generation = filelist_scan_generation;
+    int previous = details_achievements_valid
+                 ? details_achievements.achievements[details_achievement_index].id : 0;
+    details_achievement_index = 0;
+    details_achievements_local = details_achievements_valid = false;
+    if (selected_index >= 0 && selected_index < entry_count && !entries[selected_index].is_dir) {
+        char path[sizeof current_path + sizeof entries[0].name];
+        if (selected_game_path(selected_index, path, sizeof path)) {
+            bool same_game = strcmp(path, details_achievement_path) == 0;
+            snprintf(details_achievement_path, sizeof details_achievement_path, "%s", path);
+            char platform[64];
+            const char *platform_id = enhanced_settings_navigation.state.platform_id;
+            if (collection_platform(platform, sizeof platform, path)) platform_id = platform;
+            details_achievements_local = load_ra_lab_gallery(sd_root, path, platform_id,
+                                                               &details_achievements);
+            details_achievements_valid = details_achievements_local ||
+                ra_game_read(sd_root, path, platform_id, &details_achievements);
+            if (same_game && previous && details_achievements_valid) {
+                for (size_t i = 0; i < details_achievements.achievement_count; i++) {
+                    if (details_achievements.achievements[i].id == previous) {
+                        details_achievement_index = i;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (!details_achievements_valid && enhanced_achievements_view())
+        nav_model_handle(&enhanced_settings_navigation, NULL, NAV_INPUT_BACK, NULL);
+}
+
+static Thumbnail details_badge;
+static size_t details_badge_index = (size_t)-1;
+static unsigned details_badge_generation;
+static int details_badge_game = -1;
+
+static void prepare_achievement_placeholder(void) {
+    if (achievement_badge_probed || !enhanced_theme) return;
+    achievement_badge_probed = true;
+    ThemeResourceDescriptor resource;
+    if (theme_resource_resolve(enhanced_theme, "achievement.badge", &resource))
+        achievement_badge_icon = system_icon_load(resource.path, &resource);
+}
+
+static void prepare_details_badge(void) {
+    if (!enhanced_achievements_view() || !details_achievements_valid) {
+        if (!settings_menu_active) {
+            free_thumbnail(&details_badge);
+            details_badge_game = -1;
+        }
+        return;
+    }
+    prepare_achievement_placeholder();
+    if (details_badge_game == details_achievement_game &&
+        details_badge_generation == details_achievement_generation &&
+        details_badge_index == details_achievement_index) return;
+    free_thumbnail(&details_badge);
+    details_badge_game = details_achievement_game;
+    details_badge_generation = details_achievement_generation;
+    details_badge_index = details_achievement_index;
+
+    const char *badge = details_achievements.achievements[details_achievement_index].badge;
+    static const char safe[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+    size_t length = strlen(badge);
+    if (length && length <= 60 && strspn(badge, safe) == length) {
+        char path[sizeof ra_lab_root + 80];
+        if (details_achievements_local)
+            snprintf(path, sizeof path, "%s" RA_LAB_RELATIVE "/badges/lab-%zu%s.png",
+                     ra_lab_root, details_achievement_index + 1,
+                     (ra_lab_progress & (1u << details_achievement_index)) ? "" : "-locked");
+        else
+            snprintf(path, sizeof path, "%s/badges/%s.png", RA_SD_DIRECTORY, badge);
+        load_bounded_png_thumbnail(path, &details_badge);
+    }
+
+}
+
+static void render_details_header(uint16_t *fb, const char *title) {
     render_header(fb, "");
     int baseline, cap_height;
     font_cap_metrics(&baseline, &cap_height);
     int title_y = HEADER_HEIGHT / 2 - (baseline - cap_height / 2);
     font_draw_text_clipped(fb, SCREEN_WIDTH, SCREEN_HEIGHT, CONTENT_X, title_y,
-                           details_title_text, COLOR_HEADER, CONTENT_X, 0,
+                           title, COLOR_HEADER, CONTENT_X, 0,
                            SCREEN_WIDTH - CONTENT_X - UI_S(80), HEADER_HEIGHT);
+
+}
+
+static void render_enhanced_achievements(uint16_t *fb) {
+    render_details_header(fb, details_achievements_local ? "Local Achievements"
+                      : tr_or("enhanced.details.achievement_title", "RetroAchievements"));
+    if (!details_achievements_valid || details_achievement_index >= details_achievements.achievement_count)
+        return;
+    const RaGameAchievement *achievement = &details_achievements.achievements[details_achievement_index];
+    const int x = UI_S(32), label_x = x + UI_S(80);
+    const int width = SCREEN_WIDTH - 2 * x, label_width = SCREEN_WIDTH - label_x - x;
+    const int step = font_get_size() + UI_S(6);
+    int y = HEADER_HEIGHT + UI_S(20);
+    render_details_text(fb, details_title_text, x, y, width, step, COLOR_HEADER);
+    y += step + UI_S(12);
+    char label[64];
+    snprintf(label, sizeof label, "%zu / %zu", details_achievement_index + 1,
+             details_achievements.achievement_count);
+    if (details_badge.data)
+        render_thumbnail_contained(fb, &details_badge, x, y, UI_S(64), UI_S(64));
+    else if (achievement_badge_icon)
+        system_icon_draw(fb, achievement_badge_icon, x, y, UI_S(64), UI_S(64));
+    else
+        render_ra_trophy(fb, x, y, UI_S(48));
+    render_details_text(fb, label, label_x, y, label_width, step, COLOR_TEXT);
+    y += step;
+    render_details_text(fb, achievement->title, label_x, y, label_width, step, COLOR_TEXT);
+    y += step;
+    if (details_achievements_local) {
+        unsigned count = 0, points = 0;
+        for (size_t i = 0; i < details_achievements.achievement_count; i++)
+            if (ra_lab_progress & (1u << i)) {
+                count++;
+                points += (unsigned)details_achievements.achievements[i].points;
+            }
+        snprintf(label, sizeof label, "%s  |  %u/6 unlocked, %u/36 pts",
+                 ra_lab_progress & (1u << details_achievement_index) ? "Local" : "Locked",
+                 count, points);
+    } else
+        snprintf(label, sizeof label, "%s: %d", tr_or("enhanced.details.ra_game_id", "RA game ID"),
+                 details_achievements.game_id);
+    render_details_text(fb, label, label_x, y, label_width, step, COLOR_TEXT);
+    y += step;
+    snprintf(label, sizeof label, "%s: %d",
+             tr_or("enhanced.details.achievement_points", "Points"), achievement->points);
+    render_details_text(fb, label, label_x, y, label_width, step, COLOR_TEXT);
+    y += step + UI_S(8);
+    render_details_description(fb, achievement->description, x, y, width, step,
+                               SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(26));
+    const char *hint = details_achievements.achievement_count > 1
+                     ? tr_or("enhanced.details.achievement_controls", "Up/Down  Browse    B  Back")
+                     : tr_or("enhanced.details.achievement_back", "B  Back");
+    render_details_text(fb, hint, x, SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(5),
+                        width, step, COLOR_LEGEND);
+}
+
+static void render_enhanced_game_details(uint16_t *fb) {
+    if (selected_index < 0 || selected_index >= entry_count) return;
+    render_details_header(fb, details_title_text);
 
     const Thumbnail *cover = NULL;
     if (selected_index >= coverflow_first && selected_index < coverflow_last)
@@ -6505,6 +7543,8 @@ static void render_enhanced_game_details(uint16_t *fb) {
     if (cover) {
         render_thumbnail_projected(fb, cover, center - width / 2, y,
                                    width, height, flip);
+    } else if (cover_placeholder_icon) {
+        system_icon_draw(fb, cover_placeholder_icon, x, y, silhouette_width, height);
     } else {
         int line = silhouette_width / 5;
         render_rounded_rect_alpha(fb, center - line, y + height / 3,
@@ -6513,15 +7553,103 @@ static void render_enhanced_game_details(uint16_t *fb) {
         render_fill_rect(fb, center - line, y + height * 3 / 4,
                          line * 2, UI_S(2), COLOR_TEXT);
     }
+    if (details_cover_transition_frame == SYSTEM_CAROUSEL_FRAMES)
+        render_details_information(fb, selected_index, target_y);
     if (details_playable_neighbor(selected_index, -1) >= 0)
         render_details_chevron(fb, UI_S(14), -1);
     if (details_playable_neighbor(selected_index, 1) >= 0)
         render_details_chevron(fb, SCREEN_WIDTH - UI_S(14), 1);
+    if (details_achievements_valid) {
+        const char *gallery = details_achievements_local ? "L2  Local Achievements"
+                           : tr_or("enhanced.details.achievements_hint", "L2  Achievements");
+        int glyph = UI_S(22);
+        int label = SCREEN_WIDTH - UI_S(24) - font_measure_text(gallery);
+        int footer = SCREEN_HEIGHT - ITEM_HEIGHT - font_get_size() - UI_S(14);
+        render_ra_trophy(fb, label - glyph - UI_S(5), footer, glyph);
+        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, label, footer, gallery, COLOR_LEGEND);
+    }
+    char path[MAX_PATH_LEN];
+    if (selected_game_path(selected_index, path, sizeof path)) {
+        bool favorite = favorites_is_favorited_path(path);
+        int footer = SCREEN_HEIGHT - 2 * ITEM_HEIGHT - UI_S(8);
+        enhanced_home_utility_icon(fb, ENHANCED_HOME_FAVOURITES, UI_S(28),
+                                   footer + UI_S(12), UI_S(24), favorite ? COLOR_HEADER : COLOR_DISABLED);
+        font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT, UI_S(50), footer,
+            favorite ? tr_or("enhanced.favorite.remove", "Y Remove favorite")
+                     : tr_or("enhanced.favorite.add", "Y Add favorite"), COLOR_LEGEND);
+    }
     const char *hint = tr_or("enhanced.details.play_back", "A  Play    B  Back");
     font_draw_text(fb, SCREEN_WIDTH, SCREEN_HEIGHT,
                    (SCREEN_WIDTH - font_measure_text(hint)) / 2,
                    SCREEN_HEIGHT - ITEM_HEIGHT - UI_S(5), hint, COLOR_LEGEND);
 }
+
+#ifndef FROGUI_SCREENSHOT_ROOT
+#define FROGUI_SCREENSHOT_ROOT SDCARD_BASE "/picoarch"
+#endif
+
+static int load_bounded_screenshot_thumbnail(const char *game, Thumbnail *thumb) {
+    char parent[MAX_PATH_LEN], platform[64];
+    if (!collection_platform(platform, sizeof platform, game)) return 0;
+    int n = snprintf(parent, sizeof parent, "%s/%s", ROMS_PATH, platform);
+    if (n < 0 || (size_t)n >= sizeof parent || strncmp(game, parent, (size_t)n) ||
+        game[n] != '/' || strchr(game + n + 1, '/')) return 0;
+    const char *name = game + n + 1;
+    const char *dot = strrchr(name, '.');
+    size_t stem = dot ? (size_t)(dot - name) : strlen(name);
+    if (!stem || stem > 255) return 0;
+    /* PicoArch names captures by platform and stem. Reject ambiguous siblings. */
+    DIR *dir = opendir(parent);
+    if (!dir) return 0;
+    struct dirent *entry;
+    while ((entry = readdir(dir))) {
+        if (!strcmp(entry->d_name, name) || entry->d_name[0] == '.') continue;
+        const char *other_dot = strrchr(entry->d_name, '.');
+        if (other_dot && (size_t)(other_dot - entry->d_name) == stem &&
+            !strncasecmp(entry->d_name, name, stem)) {
+            closedir(dir);
+            return 0;
+        }
+    }
+    closedir(dir);
+
+    struct stat rom_info;
+    if (stat(game, &rom_info) != 0 || !S_ISREG(rom_info.st_mode)) return 0;
+    char lower[sizeof platform];
+    size_t i = 0;
+    do { lower[i] = (char)tolower((unsigned char)platform[i]); } while (platform[i++]);
+    const char *tags[] = {platform, lower};
+    char paths[22][MAX_PATH_LEN];
+    time_t times[22];
+    int count = 0;
+    for (int tag = 0; tag < (strcmp(platform, lower) ? 2 : 1); tag++) {
+        for (int slot = -1; slot < 10; slot++) {
+            char suffix[16] = ".scr.bmp";
+            if (slot >= 0) snprintf(suffix, sizeof suffix, ".st%d.bmp", slot);
+            char *path = paths[count];
+            int length = snprintf(path, MAX_PATH_LEN, "%s/%s/%.*s%s",
+                                  FROGUI_SCREENSHOT_ROOT, tags[tag], (int)stem, name, suffix);
+            struct stat info;
+            if (length > 0 && length < MAX_PATH_LEN && stat(path, &info) == 0 &&
+                S_ISREG(info.st_mode) && difftime(rom_info.st_mtime, info.st_mtime) <= 2)
+                times[count++] = info.st_mtime;
+        }
+    }
+    while (count) {
+        int newest = 0;
+        for (int at = 1; at < count; at++)
+            if (times[at] > times[newest]) newest = at;
+        if (load_bounded_screenshot_image(paths[newest], thumb)) return 1;
+        count--;
+        if (newest != count) {
+            memcpy(paths[newest], paths[count], MAX_PATH_LEN);
+            times[newest] = times[count];
+        }
+    }
+    return 0;
+}
+
+#include "enhanced_recents.h"
 
 static void render_browser_grid(uint16_t *fb) {
     const RenderTheme *theme = render_theme_current();
@@ -6633,8 +7761,89 @@ static void render_browser_grid(uint16_t *fb) {
 
 static void launch_by_path(const char *path);
 
+static bool open_shared_game_details(void) {
+    char path[MAX_PATH_LEN], platform[64];
+    if (selected_index < 0 || selected_index >= entry_count || entries[selected_index].is_dir ||
+        !selected_game_path(selected_index, path, sizeof path) ||
+        !collection_platform(platform, sizeof platform, path)) return false;
+    struct stat info;
+    if ((viewing_recents || viewing_favourites) &&
+        (stat(path, &info) != 0 || !S_ISREG(info.st_mode))) return false;
+    NavModel *nav = &enhanced_settings_navigation;
+    nav_model_init(nav, true);
+    nav->state.screen = viewing_recents ? NAV_RECENTS : viewing_favourites ? NAV_FAVORITES : NAV_GAME_LIBRARY;
+    snprintf(nav->state.platform_id, NAV_ID_MAX, "%s", platform);
+    snprintf(nav->state.game_id, NAV_ID_MAX, "%s", entries[selected_index].name);
+    NavEffect effect;
+    if (!nav_model_handle(nav, NULL, NAV_INPUT_CONFIRM, &effect) || effect != NAV_EFFECT_OPEN_DETAILS)
+        return false;
+    details_cover_start_offset = coverflow_target >= 0 ? selected_index - coverflow_visible : 0.0f;
+    details_cover_transition_frame = !viewing_recents && enhanced_home_motion_enabled()
+                                   ? 0 : SYSTEM_CAROUSEL_FRAMES;
+    return true;
+}
+
+static void refresh_removed_favorite(void) {
+    if (!favorite_removed_path[0]) return;
+    int previous = selected_index;
+    enter_favourites_view();
+    if (entry_count > 0)
+        select_visible_entry(previous < entry_count ? previous : entry_count - 1);
+}
+
+static void toggle_details_favorite(void) {
+    char path[MAX_PATH_LEN], parent[MAX_PATH_LEN];
+    if (!selected_game_path(selected_index, path, sizeof path)) return;
+    struct stat info;
+    if (stat(path, &info) != 0 || !S_ISREG(info.st_mode)) return;
+    bool already = favorites_is_favorited_path(path);
+    if (already) {
+        if (!favorites_remove_by_path(path)) return;
+        if (viewing_favourites)
+            snprintf(favorite_removed_path, sizeof favorite_removed_path, "%s", path);
+    } else {
+        snprintf(parent, sizeof parent, "%s", path);
+        char *slash = strrchr(parent, '/');
+        if (!slash) return;
+        *slash = 0;
+        const char *core = core_override_lookup(path, parent);
+        if (!core) core = get_core_for_folder(get_console_folder(path));
+        if (!core) core = get_core_for_extension(path);
+        if (!core) return;
+        char title[256];
+        snprintf(title, sizeof title, "%s", get_basename(path));
+        char *dot = strrchr(title, '.');
+        if (dot && dot != title) *dot = 0;
+        if (!favorites_toggle_path(core, title, path)) return;
+        if (favorite_removed_path[0] && !strcmp(favorite_removed_path, path)) {
+            enter_favourites_view();
+            for (int i = 0; i < entry_count; i++) {
+                const char *game = collection_game_path(i);
+                if (game && !strcmp(game, path)) { select_visible_entry(i); break; }
+            }
+        }
+    }
+    selected_favorite = !already;
+    ui_toast_show(already ? "Removed from Favourites" : "Added to Favourites");
+}
+
 static void handle_input(void) {
     input_update();
+
+    if (enhanced_achievements_view()) {
+        if (input_was_pressed(FROG_BTN_START)) {
+            open_enhanced_settings();
+        } else if (input_was_pressed(FROG_BTN_B) || input_was_pressed(FROG_BTN_L2)) {
+            nav_model_handle(&enhanced_settings_navigation, &details_ra_catalog,
+                             NAV_INPUT_BACK, NULL);
+        } else if (input_repeat(FROG_BTN_UP)) {
+            if (details_achievement_index > 0) details_achievement_index--;
+        } else if (input_repeat(FROG_BTN_DOWN)) {
+            if (details_achievement_index + 1 < details_achievements.achievement_count)
+                details_achievement_index++;
+        }
+        return;
+    }
 
     if (enhanced_details_view()) {
         NavModel *nav = &enhanced_settings_navigation;
@@ -6643,14 +7852,28 @@ static void handle_input(void) {
             open_enhanced_settings();
         } else if (input_was_pressed(FROG_BTN_B)) {
             nav_model_handle(nav, NULL, NAV_INPUT_BACK, &effect);
+            refresh_removed_favorite();
+        } else if (input_was_pressed(FROG_BTN_Y)) {
+            toggle_details_favorite();
+        } else if (input_was_pressed(FROG_BTN_L2)) {
+            nav_model_handle(nav, &details_ra_catalog, NAV_INPUT_GALLERY, &effect);
         } else if (input_was_pressed(FROG_BTN_LEFT) ||
                    input_was_pressed(FROG_BTN_RIGHT)) {
             int direction = input_was_pressed(FROG_BTN_LEFT) ? -1 : 1;
-            int next = details_playable_neighbor(selected_index, direction);
+            bool removed = favorite_removed_path[0] != 0;
+            refresh_removed_favorite();
+            if (removed && !entry_count) {
+                nav_model_handle(nav, NULL, NAV_INPUT_BACK, NULL);
+                return;
+            }
+            int next = removed ? selected_index : details_playable_neighbor(selected_index, direction);
             if (next >= 0) {
                 select_visible_entry(next);
                 snprintf(nav->state.game_id, sizeof nav->state.game_id,
                          "%s", entries[selected_index].name);
+                char path[MAX_PATH_LEN];
+                if (selected_game_path(selected_index, path, sizeof path))
+                    collection_platform(nav->state.platform_id, NAV_ID_MAX, path);
                 /* Paging inside Details keeps the settled cover in the
                  * left pane; CoverFlow movement is not replayed here. */
                 details_cover_transition_frame = SYSTEM_CAROUSEL_FRAMES;
@@ -6662,10 +7885,13 @@ static void handle_input(void) {
                    nav_model_handle(nav, NULL, NAV_INPUT_CONFIRM, &effect) &&
                    effect == NAV_EFFECT_LAUNCH_GAME) {
             char path[1024];
-            int n = snprintf(path, sizeof path, "%s/%s", current_path, entries[selected_index].name);
-            if (n > 0 && (size_t)n < sizeof path) {
-                nav->state.screen = NAV_GAME_LIBRARY;
-                launch_by_path(path);
+            if (selected_game_path(selected_index, path, sizeof path)) {
+                struct stat info;
+                if (stat(path, &info) == 0 && S_ISREG(info.st_mode)) {
+                    nav_model_handle(nav, NULL, NAV_INPUT_BACK, NULL);
+                    refresh_removed_favorite();
+                    launch_by_path(path);
+                }
             }
         }
         return;
@@ -6778,6 +8004,12 @@ static void handle_input(void) {
         return;
     }
 
+    if (enhanced_settings_active()) {
+        l1_tab_pending = false;
+        handle_enhanced_settings_menu();
+        return;
+    }
+
     /* Shoulder tab switching is part of FrogUI's built-in themes, not imported
      * MuOS carousel schemes. */
     {
@@ -6809,7 +8041,7 @@ static void handle_input(void) {
 
     /* The existing Settings adapter also retains the current secondary list. */
     if (settings_graphical_home && !settings_menu_active &&
-        input_was_pressed(FROG_BTN_START) && !viewing_favourites && !apps_browsing &&
+        input_was_pressed(FROG_BTN_START) && !apps_browsing &&
         !viewing_search && !viewing_activity) {
         open_enhanced_settings();
         return;
@@ -7038,8 +8270,16 @@ static void handle_input(void) {
         int platforms = enhanced_home_platform_count();
         enum EnhancedHomeItemKind kind = enhanced_home_item_kind(enhanced_home_index(platforms), platforms);
         if (input_was_pressed(FROG_BTN_A) && kind != ENHANCED_HOME_PLATFORM) {
-            if (kind == ENHANCED_HOME_SETTINGS) open_enhanced_settings();
-            else switch_main_tab(kind == ENHANCED_HOME_RECENTS ? MAIN_TAB_RECENTS : MAIN_TAB_APPS);
+            if (kind == ENHANCED_HOME_SETTINGS) {
+                open_enhanced_settings();
+            } else if (kind == ENHANCED_HOME_FAVOURITES) {
+                games_tab_selected = selected_index;
+                save_games_tab_entries();
+                ui_transition_start(1);
+                enter_favourites_view();
+            } else {
+                switch_main_tab(kind == ENHANCED_HOME_RECENTS ? MAIN_TAB_RECENTS : MAIN_TAB_APPS);
+            }
             return;
         }
         if (input_was_pressed(FROG_BTN_Y) && favorites_get_count() > 0) {
@@ -7051,25 +8291,13 @@ static void handle_input(void) {
         }
     }
 
-    if (enhanced_library_view() && input_was_pressed(FROG_BTN_A) &&
-        selected_index >= 0 && selected_index < entry_count && !entries[selected_index].is_dir) {
-        const char *platform = enhanced_library_relative_path();
-        size_t length = strcspn(platform, "/");
-        NavModel *nav = &enhanced_settings_navigation;
-        NavEffect effect;
-        nav_model_init(nav, true);
-        nav->state.screen = NAV_GAME_LIBRARY;
-        snprintf(nav->state.platform_id, sizeof nav->state.platform_id, "%.*s",
-                 (int)length, platform);
-        snprintf(nav->state.game_id, sizeof nav->state.game_id, "%s", entries[selected_index].name);
-        if (nav_model_handle(nav, NULL, NAV_INPUT_CONFIRM, &effect) &&
-            effect == NAV_EFFECT_OPEN_DETAILS) {
-            details_cover_start_offset = coverflow_target >= 0
-                                        ? selected_index - coverflow_visible : 0.0f;
-            details_cover_transition_frame = enhanced_home_motion_enabled()
-                                           ? 0 : SYSTEM_CAROUSEL_FRAMES;
+    if (((enhanced_library_view() || enhanced_favorites_view()) && input_was_pressed(FROG_BTN_A)) ||
+        (enhanced_recents_view() && input_was_pressed(FROG_BTN_X))) {
+        if (!open_shared_game_details() && (enhanced_recents_view() || enhanced_favorites_view())) {
+            ui_toast_show("ROM unavailable");
+            return;
         }
-        return;
+        if (enhanced_details_view()) return;
     }
 
     if (input_was_pressed(FROG_BTN_A) && selected_index < entry_count) {
@@ -7089,9 +8317,15 @@ static void handle_input(void) {
             /* Launch from recent games list */
             const RecentGame *rg = recent_games_get_list();
             int rc = recent_games_get_count();
-            if (selected_index < rc)
-                launch_by_path(rg[selected_index].full_path);
+            if (selected_index < rc) {
+                const char *path = rg[selected_index].full_path;
+                struct stat info;
+                if (!settings_graphical_home || (stat(path, &info) == 0 && S_ISREG(info.st_mode)))
+                    launch_by_path(path);
+                else ui_toast_show("ROM unavailable");
+            }
         } else if (viewing_apps) {
+            if (enhanced_apps_view()) apps_tab_selected = selected_index;
             /* Apps entries are virtual aliases for the on-card media folders. */
             char app_path[MAX_PATH_LEN];
             int app_index = -1;
@@ -7189,9 +8423,12 @@ static void handle_input(void) {
             ui_transition_start(-1);
             viewing_favourites = false;
             scan_directory(ROMS_PATH);
-            if (settings_graphical_home && games_tab_selected >= 0 &&
-                games_tab_selected < games_tab_entry_count)
+            if (settings_graphical_home && enhanced_home_kind == ENHANCED_HOME_FAVOURITES) {
+                selected_index = enhanced_home_platform_first() ? 0 : 0;
+            } else if (settings_graphical_home && games_tab_selected >= 0 &&
+                       games_tab_selected < games_tab_entry_count) {
                 select_visible_entry(visible_entry_named(games_tab_entries[games_tab_selected].name));
+            }
             strncpy(current_path, ROMS_PATH, MAX_PATH_LEN-1);
             switch_home_open = render_theme_current()->home_layout != RENDER_HOME_DEFAULT;
         } else if (enhanced_library_view()) {
@@ -7270,7 +8507,7 @@ static void handle_input(void) {
             if (next >= entry_count) next = entry_count - 1;
             selected_index = next;
         }
-    } else if (enhanced_library_view()) {
+    } else if (enhanced_library_view() || enhanced_apps_view() || enhanced_recents_view() || enhanced_favorites_view()) {
         if (input_repeat(FROG_BTN_LEFT) && selected_index > 0) selected_index--;
         if (input_repeat(FROG_BTN_RIGHT) && selected_index + 1 < entry_count) selected_index++;
     } else if (browser_grid_view()) {
@@ -7582,10 +8819,12 @@ static void render_port_migration(const PortMigration *port, int index,
 void retro_init(void) {
     dbg("retro_init start");
     load_ra_home(RA_SD_DIRECTORY);
+    load_ra_trophy();
     nav_model_init(&enhanced_settings_navigation, 0);
     ui_sounds_ready = false;
     ui_sound_next_ms = 0;
     enhanced_home_kind = ENHANCED_HOME_PLATFORM;
+    enhanced_settings_visit = false;
     settings_apps_origin = false;
     viewing_info = false;
     input_log_start();
@@ -7638,6 +8877,11 @@ void retro_init(void) {
                 break;
             }
         settings_build_vis_rows();
+        if (settings_graphical_home) {
+            nav_model_init(&enhanced_settings_navigation, true);
+            nav_model_handle(&enhanced_settings_navigation, NULL, NAV_INPUT_START, NULL);
+            enhanced_settings_begin(SR_LANGUAGE);
+        }
     }
     /* Sync cubevol's stored backlight before checking the daemon. If it had
      * genuinely died, the replacement reads the right value immediately. */
@@ -7742,7 +8986,15 @@ bool retro_load_game(const struct retro_game_info *info) {
     return true;  /* supports no-game */
 }
 
-void retro_unload_game(void) {}
+void retro_unload_game(void) {
+    free(enhanced_recents_screenshot.data);
+    enhanced_recents_screenshot = (Thumbnail){0};
+    enhanced_recents_game[0] = 0;
+    free_thumbnail(&details_badge);
+    details_badge_game = -1;
+    details_achievement_game = -1;
+    details_stats_index = -1;
+    details_achievements_valid = false;}
 
 static void render_settings_menu(void) {
     extern const Theme themes[];
@@ -7884,6 +9136,29 @@ static void render_settings_menu(void) {
     render_scroll_indicator(framebuffer, settings_vis_n, cur, list_visible);
     render_legend(framebuffer, LEGEND_X_NONE, 0, 0);
 }
+
+static SystemIcon *enhanced_settings_icons[ENHANCED_SETTINGS_CATEGORY_COUNT];
+
+static void prepare_enhanced_settings_icons(bool theme_changed) {
+    static bool prepared;
+    if (!enhanced_settings_active()) {
+        prepared = false;
+        return;
+    }
+    if (prepared && !theme_changed) return;
+    prepared = true;
+    memset(enhanced_settings_icons, 0, sizeof enhanced_settings_icons);
+    if (!enhanced_theme) return;
+    for (int i = 0; i < ENHANCED_SETTINGS_CATEGORY_COUNT; i++) {
+        char id[THEME_RESOURCE_ID_MAX];
+        snprintf(id, sizeof id, "settings.%s.icon", enhanced_settings_categories[i].key);
+        ThemeResourceDescriptor resource;
+        if (theme_resource_resolve(enhanced_theme, id, &resource))
+            enhanced_settings_icons[i] = system_icon_load(resource.path, &resource);
+    }
+}
+
+#include "enhanced_settings_render.h"
 
 static void render_remap_wizard(void) {
     if (banner_is_loaded())
@@ -8202,8 +9477,14 @@ void retro_run(void) {
     old_path[sizeof old_path - 1] = '\0';
     handle_input();
     bool enhanced_theme_changed = enhanced_theme_sync();
+    if (enhanced_theme_changed) load_ra_trophy();
     prepare_enhanced_grid();
+    prepare_enhanced_settings_icons(enhanced_theme_changed);
     prepare_enhanced_library(enhanced_theme_changed);
+    prepare_details_metrics();
+    prepare_details_achievements(SDCARD_BASE);
+    prepare_enhanced_recents();
+    prepare_details_badge();
     RenderThemeScreen theme_screen = (settings_menu_active || viewing_info) ? RENDER_SCREEN_SETTINGS :
         viewing_recents ? RENDER_SCREEN_RECENTS :
         (viewing_apps || apps_browsing || viewing_activity) ? RENDER_SCREEN_APPS :
@@ -8366,6 +9647,12 @@ void retro_run(void) {
             banner_path = "settings";
         } else if (enhanced_home_view() && enhanced_home_kind != ENHANCED_HOME_PLATFORM) {
             banner_path = "";
+        } else if (enhanced_recents_view()) {
+            char platform[64];
+            if (collection_platform(platform, sizeof platform, collection_game_path(selected_index))) {
+                snprintf(sel_path, sizeof sel_path, "%s/%s", ROMS_PATH, platform);
+                banner_path = sel_path;
+            }
         } else if (!viewing_recents && !viewing_favourites &&
                    selected_index >= 0 && selected_index < entry_count) {
             if (strcmp(entries[selected_index].name, SETTINGS_ENTRY_NAME) == 0) {
@@ -8412,11 +9699,11 @@ void retro_run(void) {
                            settings_background_dim != banner_last_dim ||
                            settings_render_scheme_idx != banner_last_renderer);
         }
-        if ((need_reload || enhanced_theme_changed) && !(viewing_recents && settings_game_switcher)) {
+        if ((need_reload || enhanced_theme_changed) && !(viewing_recents && settings_game_switcher && !settings_graphical_home)) {
             /* GameSwitcher paints its own full panel. Leave the Games banner
              * and its cache keys untouched while Recents is open, so returning
              * to Games does not decode the same background from SD again. */
-            load_banner_for_view(banner_path, viewing_recents, viewing_favourites);
+            load_banner_for_view(banner_path, viewing_recents && !enhanced_recents_view(), viewing_favourites);
             if (startup_bg_override) {
                 theme_set_bg_override(0, 0);
                 startup_bg_override = false;
@@ -8459,6 +9746,14 @@ void retro_run(void) {
         sig = sig*33u + (unsigned)port_error_active;
         sig = sig*33u + (unsigned)settings_menu_active;
         if (settings_menu_active) {
+            if (enhanced_settings_active()) {
+                sig = sig*33u + (unsigned)enhanced_settings_category;
+                sig = sig*33u + (unsigned)enhanced_settings_options_focused();
+                sig = sig*33u + (unsigned)enhanced_settings_row_cursor();
+                sig = sig*33u + enhanced_settings_dependencies;
+                sig = sig*33u + (unsigned)enhanced_settings_selector_active;
+                sig = sig*33u + (unsigned)enhanced_settings_selector_cursor;
+            }
             sig = sig*33u + (unsigned)settings_menu_idx;
             sig = sig*33u + (unsigned)(time(NULL) / 60);
             sig = sig*33u + (unsigned)settings_rtc_edit_active;
@@ -8497,8 +9792,12 @@ void retro_run(void) {
             sig = sig*33u + (unsigned)(viewing_recents*16 + viewing_favourites*8 + viewing_apps*4 + apps_browsing*2 + viewing_activity + viewing_search*32);
             sig = sig*33u + (unsigned)viewing_info;
             sig = sig*33u + (unsigned)enhanced_details_view();
+            sig = sig*33u + (unsigned)enhanced_achievements_view();
+            if (enhanced_achievements_view()) sig = sig*33u + (unsigned)details_achievement_index;
             if (enhanced_library_view())
                 sig = sig*33u + filelist_scan_generation;
+            if (enhanced_apps_view())
+                sig = sig*33u + apps_scan_generation;
             sig = sig*33u + (unsigned)game_switcher_fullscreen;
             for (const char *p = current_path; *p; p++) sig = sig*33u + (unsigned char)*p;
         }
@@ -8542,9 +9841,11 @@ void retro_run(void) {
         render_remap_wizard();
     } else if (viewing_info) {
         render_switch_info(framebuffer);
+    } else if (enhanced_settings_active()) {
+        render_enhanced_settings_menu();
     } else if (settings_menu_active) {
         render_settings_menu();
-    } else if (viewing_recents && settings_game_switcher) {
+    } else if (viewing_recents && settings_game_switcher && !settings_graphical_home) {
         /* Do not paint or discard the cached Games banner behind GameSwitcher. */
         render_clear_screen(framebuffer);
         render_game_switcher(framebuffer);
@@ -8566,9 +9867,15 @@ void retro_run(void) {
                 render_enhanced_home(framebuffer);
             else
                 render_system_grid(framebuffer);
+        } else if (enhanced_apps_view()) {
+            render_enhanced_apps(framebuffer);
+        } else if (enhanced_achievements_view()) {
+            render_enhanced_achievements(framebuffer);
         } else if (enhanced_details_view()) {
             render_enhanced_game_details(framebuffer);
-        } else if (enhanced_library_view()) {
+        } else if (enhanced_recents_view()) {
+            render_enhanced_recents(framebuffer);
+        } else if (enhanced_library_view() || enhanced_favorites_view()) {
             render_enhanced_library(framebuffer);
         } else if (browser_grid_view()) {
             render_browser_grid(framebuffer);

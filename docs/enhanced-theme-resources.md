@@ -60,6 +60,9 @@ path=icons/no-cover.png
 [resource.achievement.badge]
 path=icons/no-badge.png
 
+[resource.ra.trophy]
+path=icons/achievements.png
+
 [resource.navigation.move.sound]
 path=sounds/move.wav
 
@@ -69,7 +72,7 @@ path=sounds/confirm.wav
 
 - Use UTF-8 text without a BOM. Each setting is `key=value`. Whole-line comments start with `#` or `;`. The manifest is at most 16 KiB, with up to 128 recognized mappings. `manifest_version=1` is required. ID and name are optional metadata. Provide both screen fields for exact panel matching, or omit both for portable native scaling. A malformed required field or unsupported version prevents activation. Unknown keys and resource IDs in v1 are ignored for forwards compatibility. Use a single `path` per logical ID.
 - Paths are relative to the theme directory, up to 255 bytes, with forward slashes. Absolute paths, drive prefixes, backslashes, empty or traversal components, symlink components and nonregular files are rejected. The manager opens assets relative to a held directory descriptor. A failed reload leaves the previous manifest intact. Switching or rebooting starts a fresh generation and discards the previous Enhanced decoded resources.
-- Platform keys use the lowercase ROM folder when it is an ASCII token. Folder display labels and physical asset filenames can change independently. The supported IDs are `home.background`, `platform.<key>.background`, `platform.<key>.icon`, `settings.<key>.icon`, `cover.placeholder`, `achievement.badge` and the optional navigation sound IDs described below.
+- Platform keys use the lowercase ROM folder when it is an ASCII token. Folder display labels and physical asset filenames can change independently. The supported IDs are `home.background`, `platform.<key>.background`, `platform.<key>.icon`, `settings.<key>.icon`, `cover.placeholder`, `achievement.badge`, `ra.trophy` and the optional navigation sound IDs described below.
 - Export **8-bit, non-interlaced PNG**, JPEG or BMP. Prefer PNG with alpha for icons, JPEG for opaque backgrounds. Each file is at most **1 MiB**. Use **640×480 or smaller** for backgrounds, **256×256 or smaller** for icons/placeholders and preferably **160×160 or smaller** for platform icons. Dimensions are read from the image, then checked again against the bytes passed to the decoder.
 - Fallback order for backgrounds is platform-specific → shared Home → existing FrogUI background logic → solid background. The explicit wallpaper and disabling backgrounds take priority over Enhanced art. For icons it is Enhanced → native pack → native system icon → initials. Missing or corrupt files leave ordinary platform navigation usable. The future Settings, cover and badge consumers will decide their own native fallback.
 - Publish a complete package in a new named pack folder, validate its files and select it using Background Theme Pack. Keep the previous package until the replacement is verified. Avoid replacing assets under an active pack in place. Change selections or restart to reload the cache. Explicit wallpaper still takes priority and the background toggle suppresses Enhanced backdrops.
@@ -148,3 +151,36 @@ The R36SX v2.7 test base `cubegm/dtb.bin` identifies Hichip hc16xx and declares 
 | Measured load | The host integration test loaded a generated 640×480 BMP through the live path. It recorded 7 malloc calls totaling 2,564,646 bytes, with a largest request of 921,654. It recorded zero malloc calls during native row conversion and reuse of the settled backdrop. These are allocation requests on the fixture, rather than peak RSS or a measurement of every codec. |
 
 The manager owns its directory descriptor, manifest table and metadata cache. The decoded icon LRU releases pixels and alpha on eviction, theme switch or unload. The banner owns a submitted RGB buffer until native conversion completes, and releases its old target when replaced. The caller frees the encoded blob immediately after native decoding. A failed decode leaves ownership with the caller and routes to native fallback.
+
+## Application icons
+
+Enhanced Apps accepts optional app.<clave>.icon entries in the existing theme manifest. The key is the stable app_defs ID, such as usbmode, ebook or frogshell. Use theme-local asset paths. For example:
+
+~~~ini
+[resource.app.usbmode.icon]
+path=icons/usb.png
+~~~
+
+PNG alpha and aspect ratio are preserved. Files follow the ordinary icon limits, with decoded artwork retained at up to 160 pixels per edge in the existing icon cache. The Apps view resolves visible artwork outside drawing and uses native fallback symbols for missing or invalid resources. Existing packs need no new files.
+
+## Favorites ribbon icon
+
+Enhanced Home reuses the optional platform.favourites.icon resource for the Favorites destination. It is a virtual destination and has no ROM directory. The resource uses existing icon limits and aspect-fit alpha drawing. If the resource is absent or cannot be decoded, Home uses its native star symbol. The empty collection uses the same native star silhouette and themed text colors. Existing themes need no changes.
+
+## P10 resource resolution
+
+The pack-local manifest remains version 1. The P10 additions are optional. Settings, theme selection, fonts, user colors, imported schemes and native pack artwork keep their existing persistence and precedence. The manager is active only for Enhanced mode and native rendered themes, with the selected Background Theme Pack. A disabled background, an explicit wallpaper and an imported scheme preserve their native behavior.
+
+| Resource | Consumer and precedence |
+| --- | --- |
+| home.favourites.icon | Home Favorites artwork. Valid override, then platform.favourites.icon (P9), then native icon art or star. |
+| home.recents.icon, home.apps.icon, home.settings.icon | Home destinations. Valid override, then the individual native glyph. |
+| cover.placeholder | Missing cover treatment in Game CoverFlow, Favorites, Details and Recents. A real library cover wins. Recents prefers its valid themed platform icon before the generic placeholder. The native silhouette or box remains the final fallback. |
+| achievement.badge | Gallery placeholder only. A real badge wins. The established trophy treatment remains the final fallback. |
+| ra.trophy, settings.<key>.icon, app.<key>.icon | Existing meanings and native fallbacks remain available. Settings keys are category keys, not individual operation identifiers. |
+
+The following optional [presentation] values accept integer opacity in 0–255. Defaults recreate the existing treatment: home_selection_opacity=140, coverflow_selection_opacity=142, recents_screenshot_dim=96 and recents_shadow_opacity=166. A value of zero removes the corresponding effect. Shared renderer colors still drive text, panel, selection and disabled colors. Reduced Motion remains a user accessibility preference.
+
+The existing decoded icon LRU remains capped at 12 entries. Optional generic cover, badge and Recents platform handles borrow this storage and are cleared on eviction and theme changes. The existing screenshot lifetime and 320×240 RGB565 budget are unchanged. The banner continues to own active/pending frames. A malformed manifest leaves native assets available. Malformed optional image data falls through to the consumer's native fallback. Themes may omit the manifest entirely.
+
+See [source inventory](p10-theme-inventory.md) and [ROM Studio integration](rom-studio-theme-manager.md). Per-option Settings art, per-role HUD/dialog art, external arrows, dedicated loading art and an avatar placeholder have no editable identifiers in this candidate. Their current native rendering and shared colors are preserved. Unknown RAW layouts remain read-only. Temporary text rendering allocations remain a P11 audit item.
