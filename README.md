@@ -1,33 +1,48 @@
 ![TreeFrogUI Logo](logo-readme.png)
 
-# TreeFrogUI - Retro Emulation Frontend
+# TreeFrogUI-Enhanced
 
-🌐 **[TreeFrogUI website](https://tzubertowski.github.io/TreeFrogUI/)** - releases, news, and notes
+TreeFrogUI-Enhanced is an independent, non-commercial derivative of TreeFrogUI, focused on enhanced navigation, game information, library management and offline achievements on R36SX handhelds.
 
-A free, custom game-menu (frontend) for a range of MIPS-based Hichip handhelds - R36SX, SF3000, SF3500, GB350 and more (full list below). It replaces the stock menu and runs hundreds of retro systems.
+> **Development status:** repository consolidation and integration testing are in progress. Upstream features and device compatibility described below are inherited references, not a guarantee of Enhanced acceptance.
 
-**Supported devices:** R36SX (v2.6 & v2.7; v3.0 using the v2.7 setup per user reports), **R36 HD** (and R36SX clones - see [install guide](install.md#r36sx-clones-r36hd-etc)), SF3000, SF3000 HD, SF3000HD without HDMI, SF3100, SF3500, and GB350.
+## Project ecosystem
 
-![UI Preview on SF3000 Console](console.jpg)
+| Repository | Responsibility |
+|---|---|
+| [R36SX-Studio](https://github.com/Drakk3m/R36SX-Studio) | Canonical SQLite library, metadata, player identity and SD management |
+| [TreeFrogUI-Enhanced](https://github.com/Drakk3m/TreeFrogUI-Enhanced) | Frontend, navigation, themes and achievement presentation |
+| [TreeFrogUI_picoarch](https://github.com/Drakk3m/TreeFrogUI_picoarch) | Emulator runtime, achievement evaluation and earned progress |
 
-> # ☕ Consider donating to extend device support: [ko-fi.com/proszty](https://ko-fi.com/proszty)
-> 💬 Join the [TreeFrogUI community server](https://discord.gg/JYFsmBYFBd) on Discord.
-> TreeFrogUI is free and made by one person. Every device I support, I bought with my own money. Donations are what let me buy the next handheld and add support for it (R36SX v2.7, SF3000 V3, SF3500, SF3100, GB350, HDMI clones, and more).
->
-> If TreeFrogUI gave you some fun, please consider chipping in. It genuinely decides whether the next port happens.
->
-> ### 👉 [**Donate here: ko-fi.com/proszty**](https://ko-fi.com/proszty) 🙏
-> ### 💬 [**TreeFrogUI community server**](https://discord.gg/JYFsmBYFBd)
+All three repositories use `main` as their integration branch.
 
-### New here? Start with these
-- 🧰 **How to install it** - use our [TreeFrogUI Installer](https://github.com/tzubertowski/TreeFrogUI-installer/releases), or [follow the manual installation steps](install.md)
-- 🕹️ **[How to add games + which folder](#rom-folder-setup)** - where to put your ROMs
-- 🔌 **[Use a USB/OTG drive as a game library](docs/otg-storage.md)** - play ROMs directly from external storage
-- 🎨 **[How to customise it](theme.md)** - themes, fonts, game art / box art / thumbnails, backgrounds
-- 🖼️ **[Get box art in three clicks](https://github.com/tzubertowski/mini-scraper-cfw/releases)** - download Mini Scraper, choose your SD card, then press **Add artwork**
-- ⬇️ **[Download the latest version](https://github.com/tzubertowski/treefrog-ui/releases)**
-- 🗂️ **[Changelog](CHANGELOG.md)** - permanent project history
-- 💬 **[Report a bug / give feedback](https://docs.google.com/forms/d/e/1FAIpQLSfM-y2_UnERrjScqkSfkRSEfBPJ79rDwDo3GwuYWXxpkFTp4Q/viewform?usp=header)**
+## Architecture
+
+ROM Studio owns library and player metadata. Enhanced presents this information, while PicoArch evaluates achievements and records newly earned progress. The SD card provides offline interchange under a versioned contract.
+
+- [Achievement Data Contract](docs/contracts/achievements/v1/README.md)
+- [Enhanced navigation](docs/enhanced-navigation.md)
+- [Enhanced game information](docs/enhanced-game-information.md)
+- [Development guide](DEVELOPMENT.md)
+- [Issue tracker](https://github.com/Drakk3m/TreeFrogUI-Enhanced/issues)
+- [Project releases](https://github.com/Drakk3m/TreeFrogUI-Enhanced/releases)
+
+Public distribution of official RetroAchievements definitions remains pending authorization. Local diagnostic progress must never be submitted to official services.
+
+## Upstream project
+
+Enhanced builds on the work of Tomasz Zubertowski and the original FrogUI and TreeFrogUI contributors.
+
+- [Original TreeFrogUI](https://github.com/tzubertowski/TreeFrogUI)
+- [Original project website](https://tzubertowski.github.io/TreeFrogUI/)
+- [Support upstream development](https://ko-fi.com/proszty)
+- [Upstream community](https://discord.gg/JYFsmBYFBd)
+
+Original contributors, licenses and artwork attribution are preserved.
+
+## Inherited functionality and documentation
+
+The following sections describe the inherited TreeFrogUI capabilities. Enhanced-specific compatibility and performance must be validated independently. The original installer and upstream release packages do not constitute Enhanced releases.
 
 ---
 
@@ -341,57 +356,84 @@ The log records the boot sequence, which device was detected, the display path (
 
 ### Requirements
 
-- **SF3000 cross-toolchain** (MIPS32r2, little-endian, hard-float) extracted to
-  `~/sf3000-work/sf3000toolchain/`. Download it here:
-  **[game-de-it/sf3000 · sf3000_toolchain_v0.1](https://github.com/game-de-it/sf3000/releases/tag/sf3000_toolchain_v0.1)**
-  The build scripts expect
-  `~/sf3000-work/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot/opt/ext-toolchain/bin/mips-mti-linux-gnu-*`.
-- `git`, `make`, `nproc`
-- `cmake` (only for the cmake-based cores: TIC-80; a static build from
-  [Kitware](https://github.com/Kitware/CMake/releases) works, no root needed).
-  `build_all.sh` skips those cores with a warning if cmake is absent.
+- Linux build environment (native Linux or WSL2).
+- Git, Make and standard build utilities.
+- SF3000 MIPS32r2 little-endian hard-float cross-toolchain.
+- CMake for emulator cores that require it.
 
-### Steps
+The original toolchain is available from [game-de-it/sf3000](https://github.com/game-de-it/sf3000/releases/tag/sf3000_toolchain_v0.1).
 
-```sh
-# Workspace root holds all the source repos as siblings
-mkdir -p ~/sf3000-work && cd ~/sf3000-work
+### Workspace setup
 
-# Main repo (build scripts, patches, staging, docs)
-git clone git@github.com:tzubertowski/treefrog-ui.git sf3000_treefrogui
+Clone Enhanced and its companion PicoArch repository as siblings:
 
-# Frontend + standalone emulator sources (separate repos, built in place)
-git clone -b r36sx git@github.com:tzubertowski/FrogUI.git FrogUI
-git clone -b r36sx git@github.com:tzubertowski/TreeFrogUI_picoarch.git picoarch
-git clone        git@github.com:tzubertowski/TreeFrogUI_pcsx4all.git pcsx4all
-git -C picoarch submodule update --init libretro-common   # libpicofe is vendored
+```bash
+mkdir -p ~/r36sx-work
+cd ~/r36sx-work
 
-cd sf3000_treefrogui
-./clone_cores.sh      # clones all libretro core upstreams into cores/
-./build_all.sh        # applies patches/, builds cores + pico286 + TIC-80 (needs cmake)
+git clone --recurse-submodules https://github.com/Drakk3m/TreeFrogUI-Enhanced.git
+git clone --recurse-submodules https://github.com/Drakk3m/TreeFrogUI_picoarch.git picoarch
 
-# .so cores land in build/ ; pico286/pcsx4all binaries go to staging cubegm/
-cp build/*.so /mnt/sdcard/cubegm/cores/
+cd TreeFrogUI-Enhanced
+git submodule update --init --recursive
 ```
 
-Repos: **treefrog-ui** (this), **FrogUI** (launcher core), **TreeFrogUI_picoarch**
-(libretro frontend, our fork), **TreeFrogUI_pcsx4all** (standalone PS1). pico286
-is reconstructed from `patches/pico286-sf3000.patch` onto the upstream `xrip/pico-286`
-clone, so it needs no separate repo. BIOS, romsets, and the FreeDOS `x86BOOT.img`
-are user-supplied (see the BIOS section).
+FrogUI source is integrated directly into Enhanced. A separate FrogUI checkout is no longer required.
 
-Release maintainers and automation agents should follow the canonical
-[release process](docs/dev/RELEASING.md). It documents numeric-line delta selection,
-the `release/artifact/` and `release/latest/` layout, validation, and publishing
-the full ZIP together with the root-ready `update.zip`.
+### Toolchain configuration
 
-### Build FrogUI only
+The build scripts accept the following environment variables:
 
-```sh
-cd frogui
-make -f Makefile.sf3000 frogui_libretro.so
-cp frogui_libretro.so /mnt/sdcard/cubegm/cores/
+| Variable | Purpose |
+|---|---|
+| `WORK_ROOT` | Parent workspace containing the repositories and dependencies |
+| `TOOLCHAIN` | Cross-toolchain SDK directory |
+| `MIPS` | MIPS compiler executable prefix |
+| `SYSROOT` | Target system root |
+
+Example configuration:
+
+```bash
+export WORK_ROOT="$HOME/r36sx-work"
+export TOOLCHAIN="$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot"
+export MIPS="$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-"
+export SYSROOT="$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot"
 ```
+
+### Build Enhanced frontend
+
+From the Enhanced repository root:
+
+```bash
+./build_libretro.sh
+```
+
+Expected output:
+
+```text
+out/frogui_libretro.so
+```
+
+The legacy `Makefile.sf3000` must not be used to build the Enhanced frontend.
+
+### Emulator cores and complete bundles
+
+The inherited build entry points are:
+
+| Script | Responsibility |
+|---|---|
+| `clone_cores.sh` | Obtain external emulator sources |
+| `build_all.sh` | Compile emulator cores |
+| `build_libretro.sh` | Compile the Enhanced frontend |
+| `build_local_bundle.sh` | Build and assemble a local bundle |
+| `build_release.sh` | Assemble release payload |
+| `pack_release.sh` | Package distribution archives |
+
+Complete bundle generation requires additional external repositories, device-specific assets and compatible binaries.
+
+The consolidated build configuration must be validated before producing a public release. Archived upstream workflows are not authorized Enhanced publication pipelines.
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for development guidance.
 
 ---
 
@@ -433,16 +475,28 @@ damaged" error. Hooking the autorun instead works on every supported device.
 
 ## Repository structure
 
+```text
+TreeFrogUI-Enhanced/
+|-- frogui_libretro.c   # Frontend source
+|-- Makefile           # Frontend build configuration
+|-- external/          # External source submodules
+|-- fonts/             # Frontend fonts
+|-- lang/              # Translation resources
+|-- apps/              # Standalone applications
+|-- assets/            # Shared resources
+|-- hijack/            # Stock boot integration
+|-- diagnostics/       # Diagnostic fixtures
+|-- tests/             # Automated tests
+|-- docs/              # Technical documentation
+|-- sdcard/            # Versioned SD resources and staging
+|-- site/              # Website
+|-- cores/             # External core sources (ignored)
+|-- build/             # Compiled emulator cores (ignored)
+|-- out/               # Compiled frontend (ignored)
+`-- release/           # Generated release artifacts (ignored)
 ```
-treefrog-ui/
-├── frogui/          ← FrogUI source (git submodule, sf3000 branch)
-├── cores/           ← emulator core sources (populated by clone_cores.sh)
-├── build/           ← compiled .so output (gitignored)
-├── patches/         ← patches applied to externally-owned core repos at build time
-├── build_all.sh     ← build all cores
-├── clone_cores.sh   ← clone all core source repos
-└── cores.md         ← folder→core mapping reference
-```
+
+The `frogui/` directory on the target SD card remains part of the runtime layout. It must not be confused with the former FrogUI source submodule.
 
 ---
 

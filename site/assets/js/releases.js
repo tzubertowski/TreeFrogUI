@@ -1,5 +1,5 @@
 // shortcut: scans the newest 100 releases; add pagination if a 100-release prerelease streak becomes possible.
-const api = "https://api.github.com/repos/tzubertowski/TreeFrogUI/releases?per_page=100";
+const api = "https://api.github.com/repos/Drakk3m/TreeFrogUI-Enhanced/releases?per_page=100";
 
 function inlineMarkdown(text, parent) {
   const pattern = /(\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*\n]+\*|_[^_\n]+_|`[^`\n]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g;
@@ -135,7 +135,7 @@ fetch(api, { headers: { Accept: "application/vnd.github+json" } })
   })
   .then(items => {
     for (const kind of ["stable", "prerelease"]) {
-      const release = items.find(item => !item.draft && item.prerelease === (kind === "prerelease"));
+      const release = items.find(item => !item.draft && !item.tag_name.startsWith("backup/") && item.prerelease === (kind === "prerelease"));
       const card = document.querySelector(`[data-release="${kind}"]`);
       if (!release) {
         card.querySelector("[data-release-title]").textContent = "No release found";

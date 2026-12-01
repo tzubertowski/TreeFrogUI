@@ -10,7 +10,7 @@ permalink: /guides/ports/
     <h2>Add ports from your desktop.</h2>
     <p>The installer can download and install ports for you. Or get a Ports Collection archive and install it manually using the steps below.</p>
     <div class="actions">
-      <a class="button" href="https://github.com/tzubertowski/TreeFrogUI-installer/releases">Get TreeFrogUI Installer</a>
+      <a class="button" href="https://github.com/tzubertowski/TreeFrogUI-installer/releases">Get upstream TreeFrogUI Installer</a>
       <a class="text-link" href="https://github.com/tzubertowski/TreeFrogUI_PortsCollection/releases">Browse Ports Collection releases →</a>
     </div>
   </section>

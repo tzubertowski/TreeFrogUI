@@ -5,15 +5,17 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
 WORK_ROOT=${WORK_ROOT:-$(dirname "$ROOT")}
-FROGUI_ROOT=${FROGUI_ROOT:-$ROOT/frogui}
+FROGUI_ROOT=${FROGUI_ROOT:-$ROOT}
 PICOARCH_ROOT=${PICOARCH_ROOT:-$WORK_ROOT/picoarch}
 PICANTE8_ROOT=${PICANTE8_ROOT:-$WORK_ROOT/picante8}
 EBOOK_ROOT=${EBOOK_ROOT:-$WORK_ROOT/ebook}
 MUPDF_ROOT=${MUPDF_ROOT:-$WORK_ROOT/mupdf}
 DSPERATE_ROOT=${DSPERATE_ROOT:-$WORK_ROOT/dsperate/build/sf3000-package}
-TOOLCHAIN=$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-PREFIX=$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT=$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+PREFIX="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
+MIPS="$PREFIX"
+export WORK_ROOT TOOLCHAIN MIPS SYSROOT
 DSPERATE_SHA256=${DSPERATE_SHA256:-39c080709be1dca0056613b4f548aaffb1f0aaf18c1c988cdad3f37251e206a8}
 J2ME_HEAP_BYTES=${J2ME_HEAP_BYTES:-8388608}
 SOURCE_ID=$(git -C "$ROOT" rev-parse --short=7 HEAD)
@@ -96,7 +98,7 @@ echo 'Building TreeFrogUI hijack helpers...'
 "$ROOT/hijack/build_tfhijack.sh"
 
 echo 'Assembling release tree...'
-FROGUI_ROOT="$FROGUI_ROOT" \
+WORK_ROOT="$WORK_ROOT" PICOARCH_ROOT="$PICOARCH_ROOT" PICANTE8_ROOT="$PICANTE8_ROOT" EBOOK_ROOT="$EBOOK_ROOT" FROGUI_ROOT="$FROGUI_ROOT" \
 DSPERATE="$DSPERATE_ROOT" \
   "$ROOT/build_release.sh"
 

@@ -3,9 +3,9 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK_ROOT=${WORK_ROOT:-$(dirname "$ROOT")}
-TOOLCHAIN=$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-PREFIX=$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT=$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+PREFIX="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
 WRAP=$ROOT/.toolchain
 CORE=$ROOT/cores/FroggyScummvm/backends/platform/libretro
 OUT=$ROOT/build/scummvm_libretro.so

@@ -6,7 +6,7 @@ This project is a compilation of multiple components, each retaining its origina
 
 ## 1. TreeFrogUI Frontend Code
 
-The TreeFrogUI frontend (located in the `frogui/` subdirectory and built as `frogui_libretro.so`) is a heavily modified fork of **FrogUI** (github.com/tzubertowski/frogui). It is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** License.
+The TreeFrogUI frontend (integrated directly into the repository root in TreeFrogUI-Enhanced and built as `out/frogui_libretro.so`) is a heavily modified fork of **FrogUI** (github.com/tzubertowski/frogui). It is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** License.
 
 Copyright (c) 2024-2025 FrogUI Contributors:
 - Tomasz Zubertowski (tzubertowski @ GitHub, Prosty @ social media/Discord)

@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> This is the inherited installation guide for the original TreeFrogUI.
+> It is not an approved TreeFrogUI-Enhanced installation procedure.
+> Enhanced is currently undergoing integration and validation.
+
 # TreeFrogUI Installation Guide
 
 One TreeFrogUI package supports **eight device variants** - it auto-detects which one it is

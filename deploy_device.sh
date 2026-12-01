@@ -15,10 +15,14 @@
 # This script never formats a card and never uses rsync --delete.
 set -euo pipefail
 
-readonly WORK=/home/tomaszz/sf3000-work
-readonly REPO="${TREEFROG_REPO:-$WORK/sf3000_treefrogui}"
-readonly OPENBOR="$WORK/OpenBOR-TreeFrogUI"
-readonly OPENBOR_GAMES=/home/tomaszz/Roms/openbor
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+readonly WORK="${WORK_ROOT:-$(dirname "$SCRIPT_DIR")}"
+readonly REPO="${TREEFROG_REPO:-$SCRIPT_DIR}"
+readonly OPENBOR="${OPENBOR_ROOT:-$WORK/OpenBOR-TreeFrogUI}"
+readonly TEST_ROM_ROOT="${TEST_ROM_ROOT:-$WORK/test-assets/roms}"
+readonly TEST_DOWNLOAD_ROOT="${TEST_DOWNLOAD_ROOT:-$WORK/test-assets/downloads}"
+readonly TEST_STEAM_ROOT="${TEST_STEAM_ROOT:-$WORK/test-assets/steam}"
+readonly OPENBOR_GAMES="${OPENBOR_GAMES:-$TEST_ROM_ROOT/openbor}"
 readonly RELEASE="$REPO/release/latest/release"
 readonly STAGE="$REPO/sdcard"
 readonly OWNER_UID=1000
@@ -117,13 +121,13 @@ for payload in "${PAYLOADS[@]}"; do
         for source in \
             "$REPO/build/snes9x-Z_libretro.so" \
             "$REPO/build/Snes9x-Z.LICENSE" \
-            "$REPO/frogui/out/frogui_libretro.so" \
-            "/home/tomaszz/Roms/snes/Star Fox (USA) (Rev 2).sfc" \
-            "/home/tomaszz/Roms/snes/Donkey Kong Country (USA) (Rev 2).sfc" \
-            "/home/tomaszz/Roms/snes/Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr) (Rev 1).sfc" \
-            "/home/tomaszz/Roms/snes/Super Mario World 2 - Yoshi's Island (USA) (Rev 1).sfc" \
-            "/home/tomaszz/Roms/snes/F-Zero (USA).sfc" \
-            "/home/tomaszz/Roms/snes/Super Mario World (USA).sfc"; do
+            "$REPO/out/frogui_libretro.so" \
+            "${TEST_ROM_ROOT}/snes/Star Fox (USA) (Rev 2).sfc" \
+            "${TEST_ROM_ROOT}/snes/Donkey Kong Country (USA) (Rev 2).sfc" \
+            "${TEST_ROM_ROOT}/snes/Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr) (Rev 1).sfc" \
+            "${TEST_ROM_ROOT}/snes/Super Mario World 2 - Yoshi's Island (USA) (Rev 1).sfc" \
+            "${TEST_ROM_ROOT}/snes/F-Zero (USA).sfc" \
+            "${TEST_ROM_ROOT}/snes/Super Mario World (USA).sfc"; do
             [ -s "$source" ] || die "Snes9x-Z comparison input is missing: $source"
         done
     fi
@@ -354,7 +358,7 @@ deploy_one() {
             dst="$MOUNT/cubegm/picoarch_hi"
             ;;
         frogui)
-            src="$REPO/frogui/out/frogui_libretro.so"
+            src="$REPO/out/frogui_libretro.so"
             dst="$MOUNT/cubegm/cores/frogui_libretro.so"
             ;;
         scummvm)
@@ -375,7 +379,7 @@ deploy_one() {
             dst="$MOUNT/cubegm/cores/picante8_libretro.so"
             ;;
         vvvvvv-data)
-            src="/home/tomaszz/.local/share/Steam/steamapps/common/vvvvvv/data.zip"
+            src="${TEST_STEAM_ROOT}/vvvvvv/data.zip"
             dst="$MOUNT/roms/ports/vvvvvv/data.zip"
             ;;
         openclaw)
@@ -446,7 +450,7 @@ deploy_one() {
     fi
     if [ "$name" = frogui ]; then
         mkdir -p "$MOUNT/frogui/lang"
-        rsync -rltc "$REPO/frogui/lang/" "$MOUNT/frogui/lang/"
+        rsync -rltc "$REPO/lang/" "$MOUNT/frogui/lang/"
         # Captain Claw is named openclaw everywhere. Remove files from the
         # retired claw alias so an older install cannot select stale artwork.
         rm -f "$MOUNT/frogui/claw.png" \
@@ -568,7 +572,7 @@ deploy_one() {
 deploy_pokket() {
     local pair src dst source_hash card_hash
     local -a files=(
-        "$REPO/frogui/out/frogui_libretro.so:cubegm/cores/frogui_libretro.so"
+        "$REPO/out/frogui_libretro.so:cubegm/cores/frogui_libretro.so"
         "$REPO/build/pokket_libretro.so:cubegm/cores/pokket_libretro.so"
         "$REPO/assets/pokket/pokket-artbook-nextui.jpg:frogui/pokket.jpg"
         "$REPO/assets/pokket/pokket-artbook-nextui.jpg:frogui/theme-packs/Art_Book_NextUI/pokket.jpg"
@@ -594,7 +598,7 @@ deploy_pokket() {
 deploy_froggyreader() {
     local pair src rel dst src_hash dst_hash hash_line
     local -a files=(
-        "$WORK/FrogUI/out/frogui_libretro.so:cubegm/cores/frogui_libretro.so"
+        "$REPO/out/frogui_libretro.so:cubegm/cores/frogui_libretro.so"
         "$REPO/build/froggyreader_libretro.so:cubegm/cores/froggyreader_libretro.so"
         "$WORK/ebook/ebook:cubegm/ebook"
     )
@@ -683,7 +687,7 @@ deploy_openbor() {
         die "TreeFrogUI port support is missing; deploy the full release first"
     local -a files=(
         "$OPENBOR/build/sf3000/openbor_libretro.so:cubegm/cores/openbor_libretro.so"
-        "$REPO/frogui/out/frogui_libretro.so:cubegm/cores/frogui_libretro.so"
+        "$REPO/out/frogui_libretro.so:cubegm/cores/frogui_libretro.so"
         "$REPO/docs/cores/openbor.md:docs/cores/openbor.md"
         "$OPENBOR/LICENSE:frogui/licenses/OpenBOR.LICENSE"
     )
@@ -696,7 +700,7 @@ deploy_openbor() {
         rsync -tc "$src" "$dst"
     done
     mkdir -p "$MOUNT/frogui/lang/builtin"
-    rsync -rltc "$REPO/frogui/lang/builtin/" "$MOUNT/frogui/lang/builtin/"
+    rsync -rltc "$REPO/lang/builtin/" "$MOUNT/frogui/lang/builtin/"
     # Preserve PAKs already copied to the former port folder while keeping the
     # originals in place in case the user wants to roll back.
     if [ -d "$MOUNT/roms/ports/openbor" ]; then
@@ -748,7 +752,7 @@ deploy_openbor() {
         [ "$source_hash" = "$card_hash" ] || die "OpenBOR verification failed: ${pair#*:}"
         echo "Verified OpenBOR: ${pair#*:}  $card_hash"
     done
-    verify_tree "$REPO/frogui/lang/builtin/" "$MOUNT/frogui/lang/builtin/" "OpenBOR translations"
+    verify_tree "$REPO/lang/builtin/" "$MOUNT/frogui/lang/builtin/" "OpenBOR translations"
     echo "OpenBOR core deployed under Games/OpenBOR; existing game PAKs and saves were preserved."
 }
 
@@ -764,7 +768,7 @@ deploy_dsperate() {
 }
 
 deploy_pcsx4all_test_game() {
-    local src="/home/tomaszz/Roms/ps1/Harvest Moon - Back to Nature (USA)"
+    local src="${TEST_ROM_ROOT}/ps1/Harvest Moon - Back to Nature (USA)"
     local dst="$MOUNT/roms/ps1/Harvest Moon - Back to Nature (USA)"
     [ -s "$src/Harvest Moon - Back to Nature (USA).cue" ] &&
         [ -s "$src/Harvest Moon - Back to Nature (USA).bin" ] ||
@@ -777,7 +781,7 @@ deploy_pcsx4all_test_game() {
 }
 
 deploy_ps1_bios() {
-    local src="/home/tomaszz/Roms/BIOS/scph5501.bin"
+    local src="${TEST_ROM_ROOT}/BIOS/scph5501.bin"
     local dst="$MOUNT/cubegm/bios/scph5501.bin" hash_line src_hash dst_hash
     [ -s "$src" ] && [ "$(wc -c < "$src")" -eq 524288 ] ||
         die "valid PS1 BIOS is missing from $src"
@@ -1057,16 +1061,16 @@ deploy_test_games() {
         echo "Verified test game: $2  $dst_hash"
     }
 
-    copy_game /home/tomaszz/Pobrane/mattercrash.p8 roms/pico8/mattercrash.p8
-    copy_game /home/tomaszz/Pobrane/carnival_0.2.2.p8 roms/pico8/carnival_0.2.2.p8
-    copy_game '/home/tomaszz/Pobrane/1986 - Pokemon Emerald (U)(TrashMan).gba' 'roms/gba/Pokemon Emerald.gba'
-    copy_game /home/tomaszz/Pobrane/Diamond-Rush_J2ME_EN_v10-DIAMOND-Dopod-S1.jar 'roms/j2me/Diamond Rush.jar'
-    copy_game /home/tomaszz/Pobrane/Asphalt-Nitro_J2ME_EN_v114.jar 'roms/j2me/Asphalt Nitro.jar'
-    copy_game '/home/tomaszz/Pobrane/Doom-RPG_J2ME_EN_v1998/Doom RPG (2009)(JAMDAT Mobile Inc.)(v1.9.98).jar' 'roms/j2me/Doom RPG.jar'
-    copy_game /home/tomaszz/Pobrane/Asphalt_Urban_GT2.jar 'roms/j2me/Asphalt Urban GT 2.jar'
-    copy_game '/home/tomaszz/Pobrane/Tomb Raider (E) [SLES-00024]/Tomb Raider [PAL-E] (E) [SLES-00024].cue' 'roms/ps1/Tomb Raider.cue'
-    copy_game '/home/tomaszz/Pobrane/Tomb Raider (E) [SLES-00024]/Tomb Raider [PAL-E] (E) [SLES-00024].bin' 'roms/ps1/Tomb Raider.bin'
-    copy_game /home/tomaszz/Pobrane/DIABDAT.MPQ roms/ports/diablo/DIABDAT.MPQ
+    copy_game "${TEST_DOWNLOAD_ROOT}/mattercrash.p8" roms/pico8/mattercrash.p8
+    copy_game "${TEST_DOWNLOAD_ROOT}/carnival_0.2.2.p8" roms/pico8/carnival_0.2.2.p8
+    copy_game "${TEST_DOWNLOAD_ROOT}/1986 - Pokemon Emerald (U)(TrashMan).gba" 'roms/gba/Pokemon Emerald.gba'
+    copy_game "${TEST_DOWNLOAD_ROOT}/Diamond-Rush_J2ME_EN_v10-DIAMOND-Dopod-S1.jar" 'roms/j2me/Diamond Rush.jar'
+    copy_game "${TEST_DOWNLOAD_ROOT}/Asphalt-Nitro_J2ME_EN_v114.jar" 'roms/j2me/Asphalt Nitro.jar'
+    copy_game "${TEST_DOWNLOAD_ROOT}/Doom-RPG_J2ME_EN_v1998/Doom RPG (2009)(JAMDAT Mobile Inc.)(v1.9.98).jar" 'roms/j2me/Doom RPG.jar'
+    copy_game "${TEST_DOWNLOAD_ROOT}/Asphalt_Urban_GT2.jar" 'roms/j2me/Asphalt Urban GT 2.jar'
+    copy_game "${TEST_DOWNLOAD_ROOT}/Tomb Raider (E) [SLES-00024]/Tomb Raider [PAL-E] (E) [SLES-00024].cue" 'roms/ps1/Tomb Raider.cue'
+    copy_game "${TEST_DOWNLOAD_ROOT}/Tomb Raider (E) [SLES-00024]/Tomb Raider [PAL-E] (E) [SLES-00024].bin" 'roms/ps1/Tomb Raider.bin'
+    copy_game "${TEST_DOWNLOAD_ROOT}/DIABDAT.MPQ" roms/ports/diablo/DIABDAT.MPQ
     sync
 }
 
@@ -1085,13 +1089,13 @@ deploy_test_media() {
         echo "Verified test media: ${dst#"$MOUNT/"}  $dst_hash"
     }
 
-    copy_file '/home/tomaszz/Pobrane/Dance with the Dead - Hex [Official Video].mp3' 'roms/mp3/Dance with the Dead - Hex [Official Video].mp3'
-    copy_file '/home/tomaszz/Pobrane/Dance with the Dead - Hex [Official Video].mp3' 'roms/rockbox/Dance with the Dead - Hex [Official Video].mp3'
-    copy_file '/home/tomaszz/Roms/gb/video themes/Wario Land - Super Mario Land 3 (World).mp4' 'roms/videos/Wario Land - Super Mario Land 3 (World).mp4'
-    copy_file '/home/tomaszz/Roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).cue' 'roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).cue'
-    copy_file '/home/tomaszz/Roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin' 'roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin'
-    copy_file '/home/tomaszz/Roms/snes/Super Metroid (Japan, USA) (En,Ja).sfc' 'roms/snes/Super Metroid.sfc'
-    copy_file '/home/tomaszz/Roms/gb/roms/Dr. Mario (World) (Rev A).gb' 'roms/gb/Dr. Mario (World) (Rev A).gb'
+    copy_file "${TEST_DOWNLOAD_ROOT}/Dance with the Dead - Hex [Official Video].mp3" 'roms/mp3/Dance with the Dead - Hex [Official Video].mp3'
+    copy_file "${TEST_DOWNLOAD_ROOT}/Dance with the Dead - Hex [Official Video].mp3" 'roms/rockbox/Dance with the Dead - Hex [Official Video].mp3'
+    copy_file "${TEST_ROM_ROOT}/gb/video themes/Wario Land - Super Mario Land 3 (World).mp4" 'roms/videos/Wario Land - Super Mario Land 3 (World).mp4'
+    copy_file "${TEST_ROM_ROOT}/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).cue" 'roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).cue'
+    copy_file "${TEST_ROM_ROOT}/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin" 'roms/ps1/Crash Bandicoot (USA)/Crash Bandicoot (USA).bin'
+    copy_file "${TEST_ROM_ROOT}/snes/Super Metroid (Japan, USA) (En,Ja).sfc" 'roms/snes/Super Metroid.sfc'
+    copy_file "${TEST_ROM_ROOT}/gb/roms/Dr. Mario (World) (Rev A).gb" 'roms/gb/Dr. Mario (World) (Rev A).gb'
     sync
 }
 
@@ -1110,29 +1114,29 @@ deploy_perf_test_roms() {
         echo "Verified performance test ROM: ${dst#"$MOUNT/"}  $dst_hash"
     }
 
-    copy_rom '/home/tomaszz/Pobrane/Castlevania - Dawn of Sorrow (USA).nds' 'roms/nds/Castlevania - Dawn of Sorrow.nds'
-    copy_rom '/home/tomaszz/Pobrane/Picross DS (USA) (En,Fr,Es).nds' 'roms/nds/Picross DS.nds'
-    copy_rom '/home/tomaszz/Roms/gb/roms/Super Mario Land 2 - 6 Golden Coins (USA, Europe) (Rev B).gb' 'roms/gb/Super Mario Land 2.gb'
-    copy_rom '/home/tomaszz/Roms/Nintendo Game Boy Color/roms/Pokemon - Crystal Version (USA, Europe) (Rev A).gbc' 'roms/gbc/Pokemon Crystal.gbc'
-    copy_rom '/home/tomaszz/Roms/gba/Metroid Fusion (USA).gba' 'roms/gba/Metroid Fusion.gba'
-    copy_rom '/home/tomaszz/Roms/nes/Metroid (USA).nes' 'roms/nes/Metroid.nes'
-    copy_rom '/home/tomaszz/Roms/snes/Super Metroid (Japan, USA) (En,Ja).sfc' 'roms/snes/Super Metroid.sfc'
-    copy_rom '/home/tomaszz/Roms/sega/Sonic The Hedgehog 2 (World) (Rev B).md' 'roms/sega/Sonic 2.md'
-    copy_rom '/home/tomaszz/Roms/pico8/[Platform]/Celeste (v1.0).p8.png' 'roms/pico8/Celeste (v1.0).p8.png'
-    copy_rom '/home/tomaszz/Roms/pico8/[Platform]/Celeste (v1.0).p8.png' 'roms/fake08/Celeste (v1.0).p8.png'
-    copy_rom '/home/tomaszz/Roms/pico8/[Platform]/Celeste (v1.0).p8.png' 'roms/retro8/Celeste (v1.0).p8.png'
+    copy_rom "${TEST_DOWNLOAD_ROOT}/Castlevania - Dawn of Sorrow (USA).nds" 'roms/nds/Castlevania - Dawn of Sorrow.nds'
+    copy_rom "${TEST_DOWNLOAD_ROOT}/Picross DS (USA) (En,Fr,Es).nds" 'roms/nds/Picross DS.nds'
+    copy_rom "${TEST_ROM_ROOT}/gb/roms/Super Mario Land 2 - 6 Golden Coins (USA, Europe) (Rev B).gb" 'roms/gb/Super Mario Land 2.gb'
+    copy_rom "${TEST_ROM_ROOT}/Nintendo Game Boy Color/roms/Pokemon - Crystal Version (USA, Europe) (Rev A).gbc" 'roms/gbc/Pokemon Crystal.gbc'
+    copy_rom "${TEST_ROM_ROOT}/gba/Metroid Fusion (USA).gba" 'roms/gba/Metroid Fusion.gba'
+    copy_rom "${TEST_ROM_ROOT}/nes/Metroid (USA).nes" 'roms/nes/Metroid.nes'
+    copy_rom "${TEST_ROM_ROOT}/snes/Super Metroid (Japan, USA) (En,Ja).sfc" 'roms/snes/Super Metroid.sfc'
+    copy_rom "${TEST_ROM_ROOT}/sega/Sonic The Hedgehog 2 (World) (Rev B).md" 'roms/sega/Sonic 2.md'
+    copy_rom "${TEST_ROM_ROOT}/pico8/[Platform]/Celeste (v1.0).p8.png" 'roms/pico8/Celeste (v1.0).p8.png'
+    copy_rom "${TEST_ROM_ROOT}/pico8/[Platform]/Celeste (v1.0).p8.png" 'roms/fake08/Celeste (v1.0).p8.png'
+    copy_rom "${TEST_ROM_ROOT}/pico8/[Platform]/Celeste (v1.0).p8.png" 'roms/retro8/Celeste (v1.0).p8.png'
     sync
 }
 
 deploy_snesz_comparison() {
     local src rel dst hash_line src_hash dst_hash system item name
     local -a games=(
-        "Star Fox.sfc|/home/tomaszz/Roms/snes/Star Fox (USA) (Rev 2).sfc"
-        "Donkey Kong Country.sfc|/home/tomaszz/Roms/snes/Donkey Kong Country (USA) (Rev 2).sfc"
-        "Donkey Kong Country 2.sfc|/home/tomaszz/Roms/snes/Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr) (Rev 1).sfc"
-        "Yoshi's Island.sfc|/home/tomaszz/Roms/snes/Super Mario World 2 - Yoshi's Island (USA) (Rev 1).sfc"
-        "F-Zero.sfc|/home/tomaszz/Roms/snes/F-Zero (USA).sfc"
-        "Super Mario World.sfc|/home/tomaszz/Roms/snes/Super Mario World (USA).sfc"
+        "Star Fox.sfc|${TEST_ROM_ROOT}/snes/Star Fox (USA) (Rev 2).sfc"
+        "Donkey Kong Country.sfc|${TEST_ROM_ROOT}/snes/Donkey Kong Country (USA) (Rev 2).sfc"
+        "Donkey Kong Country 2.sfc|${TEST_ROM_ROOT}/snes/Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr) (Rev 1).sfc"
+        "Yoshi's Island.sfc|${TEST_ROM_ROOT}/snes/Super Mario World 2 - Yoshi's Island (USA) (Rev 1).sfc"
+        "F-Zero.sfc|${TEST_ROM_ROOT}/snes/F-Zero (USA).sfc"
+        "Super Mario World.sfc|${TEST_ROM_ROOT}/snes/Super Mario World (USA).sfc"
     )
 
     install_file() {
@@ -1155,7 +1159,7 @@ deploy_snesz_comparison() {
 
     install_file "$REPO/build/snes9x-Z_libretro.so" cubegm/cores/snes9x-Z_libretro.so
     install_file "$REPO/build/Snes9x-Z.LICENSE" frogui/licenses/Snes9x-Z.LICENSE
-    install_file "$REPO/frogui/out/frogui_libretro.so" cubegm/cores/frogui_libretro.so
+    install_file "$REPO/out/frogui_libretro.so" cubegm/cores/frogui_libretro.so
     for item in "${games[@]}"; do
         name="${item%%|*}"
         src="${item#*|}"
@@ -1167,7 +1171,7 @@ deploy_snesz_comparison() {
 }
 
 deploy_duke3d_data() {
-    local src_dir=/home/tomaszz/Pobrane/DUKE3D/DUKE3D
+    local src_dir="${TEST_DOWNLOAD_ROOT}/DUKE3D/DUKE3D"
     local file src dst hash_line src_hash dst_hash
 
     [ -d "$src_dir" ] || die "Duke 3D data directory is missing: $src_dir"

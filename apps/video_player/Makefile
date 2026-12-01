@@ -1,6 +1,8 @@
-TOOLCHAIN ?= /home/tomaszz/sf3000-work/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-CROSS     := $(TOOLCHAIN)/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT   := $(TOOLCHAIN)/mipsel-buildroot-linux-gnu/sysroot
+WORK_ROOT ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
+TOOLCHAIN ?= $(WORK_ROOT)/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
+MIPS      ?= $(TOOLCHAIN)/opt/ext-toolchain/bin/mips-mti-linux-gnu-
+CROSS     ?= $(MIPS)
+SYSROOT   ?= $(TOOLCHAIN)/mipsel-buildroot-linux-gnu/sysroot
 CC        := $(CROSS)gcc
 
 CFLAGS := -mips32r2 -march=mips32r2 -mtune=24kc -mfp32 -mhard-float -mlong-calls \

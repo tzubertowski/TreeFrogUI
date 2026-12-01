@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
-CORE=/home/tomaszz/sf3000-work/FrogUI/frogui_libretro.so
+CORE="${FROGUI_CORE:-$(cd "$(dirname "$0")" && pwd)/out/frogui_libretro.so}"
 RUNTIME="$REPO/apps/usb_mode/usb_mode.sh"
 MTP_ENTRY="$REPO/apps/usb_mode/usb_mtp.sh"
 HOST_ENTRY="$REPO/apps/usb_mode/usb_host.sh"
@@ -61,9 +61,17 @@ if [ "${1:-}" != --root ]; then
     # One and only one elevation request for the complete deploy.  The
     # privileged phase performs every mount/copy/fsck operation itself, so do
     # not run a separate sudo -v (which produces an extra askpass prompt).
-    : "${SUDO_ASKPASS:=/home/tomaszz/bin/sudo-gui-askpass}"
-    export SUDO_ASKPASS
-    exec sudo -A "$0" --root "$DEV"
+    if [ -n "${SUDO_ASKPASS:-}" ]; then
+        export SUDO_ASKPASS
+        exec sudo -A "$0" --root "$DEV"
+    fi
+
+    if [ -t 0 ]; then
+        exec sudo "$0" --root "$DEV"
+    fi
+
+    echo "Configure SUDO_ASKPASS or run from a terminal." >&2
+    exit 1
 fi
 
 [ "$EUID" -eq 0 ] || die "privileged phase is not root"

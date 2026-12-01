@@ -1,16 +1,17 @@
 ---
 layout: default
-title: Install TreeFrogUI
+title: Install upstream TreeFrogUI
 permalink: /guides/installation/
 ---
 <article class="post-content guide-content">
-  <div class="page-heading"><p class="eyebrow">Start here · recommended</p><h1>Install TreeFrogUI</h1><p>Skip the folder juggling. The TreeFrogUI Installer sets up your SD card for you on Windows, macOS, or Linux.</p></div>
+  <p class="installer-warning"><strong>Enhanced development notice:</strong> This guide installs the original TreeFrogUI, not TreeFrogUI-Enhanced. No production Enhanced installation package is currently recommended. Always use a separate test SD card for Enhanced development.</p>
+  <div class="page-heading"><p class="eyebrow">Upstream reference</p><h1>Install upstream TreeFrogUI</h1><p>Skip the folder juggling. The TreeFrogUI Installer sets up your SD card for you on Windows, macOS, or Linux.</p></div>
 
   <section class="installer-callout">
     <p class="eyebrow">The easy way</p>
     <h2>Three simple clicks. Ready to play.</h2>
     <p>Download and open the desktop installer. It gets the right files for your handheld and installs TreeFrogUI for you.</p>
-    <a class="button" href="https://github.com/tzubertowski/TreeFrogUI-installer/releases">Download TreeFrogUI Installer</a>
+    <a class="button" href="https://github.com/tzubertowski/TreeFrogUI-installer/releases">Download upstream TreeFrogUI Installer</a>
     <ol class="installer-steps">
       <li><strong>Choose your handheld.</strong><span>Pick your device and the stable release.</span></li>
       <li><strong>Select your SD card.</strong><span>The installer identifies the card and prepares the matching setup.</span></li>

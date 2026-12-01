@@ -1,4 +1,6 @@
-[submodule "frogui"]
-	path = frogui
-	url = https://github.com/Drakk3m/TreeFrogUI-Enhanced.git
-	branch = stable/frogui
+[submodule "external/harfbuzz"]
+	path = external/harfbuzz
+	url = https://github.com/harfbuzz/harfbuzz.git
+[submodule "external/SheenBidi"]
+	path = external/SheenBidi
+	url = https://github.com/Tehreer/SheenBidi.git

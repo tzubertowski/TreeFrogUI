@@ -21,9 +21,9 @@ def website_links(markdown):
         "docs/cores/ports.md": "{{ '/guides/ports/' | relative_url }}",
         "docs/date-time.md": "{{ '/guides/date-time/' | relative_url }}",
         "docs/cores/save-files.md": "{{ '/guides/save-files/' | relative_url }}",
-        "froggyreader.md": "https://github.com/tzubertowski/TreeFrogUI/blob/main/docs/cores/froggyreader.md",
+        "froggyreader.md": "https://github.com/Drakk3m/TreeFrogUI-Enhanced/blob/main/docs/cores/froggyreader.md",
         "../../README.md": "{{ '/' | relative_url }}",
-        "dev/usb-host-storage.md": "https://github.com/tzubertowski/TreeFrogUI/blob/main/docs/dev/usb-host-storage.md",
+        "dev/usb-host-storage.md": "https://github.com/Drakk3m/TreeFrogUI-Enhanced/blob/main/docs/dev/usb-host-storage.md",
     }
 
     def replace(match):
@@ -38,7 +38,7 @@ def website_links(markdown):
                 return f"]({{{{ '{route}' | relative_url }}}}{anchor})"
         if target != "README.md" and target in routes:
             return f"]({routes[target]}{anchor or ''})"
-        return f"](https://github.com/tzubertowski/TreeFrogUI/blob/main/{target}{anchor or ''})"
+        return f"](https://github.com/Drakk3m/TreeFrogUI-Enhanced/blob/main/{target}{anchor or ''})"
 
     return re.sub(r"\]\(((?:docs/)?[^)#]+\.md)(#[^)]*)?\)", replace, markdown)
 
@@ -78,7 +78,7 @@ def main():
         flags=re.S,
     )
     bios = section(readme, "## BIOS files required", "## Troubleshooting & logs")
-    bios = bios.replace("](#systems-that-need-extra-setup)", "](https://github.com/tzubertowski/TreeFrogUI#systems-that-need-extra-setup)")
+    bios = bios.replace("](#systems-that-need-extra-setup)", "](https://github.com/Drakk3m/TreeFrogUI-Enhanced#systems-that-need-extra-setup)")
     artwork = section(theme, "## Box art, game covers and thumbnails", "## Appearance settings")
     artwork = re.sub(r"### Recommended:.*?(?=### Add box art manually)", "", artwork, flags=re.S)
     guides = {

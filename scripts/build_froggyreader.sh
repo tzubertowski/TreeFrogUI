@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK_ROOT=${WORK_ROOT:-$(dirname "$ROOT")}
 SOURCE=${FROGGYREADER_ROOT:-$WORK_ROOT/FroggyReader}
-TOOLCHAIN=$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-PREFIX=$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT=$TOOLCHAIN/opt/ext-toolchain/sysroot
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+PREFIX="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${FROGGYREADER_SYSROOT:-$TOOLCHAIN/opt/ext-toolchain/sysroot}"
 OUT=$ROOT/build/froggyreader_libretro.so
 
 [[ -f "$SOURCE/src/core.c" ]] || { echo "Missing FroggyReader source: $SOURCE" >&2; exit 1; }

@@ -1,7 +1,7 @@
-title: TreeFrogUI
-description: A retro frontend for handhelds, made for the joy of playing.
-url: https://tzubertowski.github.io
-baseurl: /TreeFrogUI
+title: TreeFrogUI-Enhanced
+description: Enhanced navigation, game information and offline achievements for R36SX.
+url: https://drakk3m.github.io
+baseurl: /TreeFrogUI-Enhanced
 markdown: kramdown
 permalink: /news/:year/:month/:day/:title/
 exclude:

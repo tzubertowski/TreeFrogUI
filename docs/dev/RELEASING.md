@@ -1,3 +1,17 @@
+> [!WARNING]
+> **Historical upstream release procedure.**
+>
+> This document preserves the original TreeFrogUI release workflow.
+> It is not an authorized TreeFrogUI-Enhanced publication procedure.
+>
+> The original publication workflows have been archived under
+> `docs/upstream/workflows/`.
+>
+> Enhanced releases require verified source provenance, compatible
+> PicoArch binaries, acceptance tests and explicit operator approval.
+>
+> Follow the root `AGENTS.md` and `DEVELOPMENT.md` for current instructions.
+
 # TreeFrogUI release process
 
 The release pipeline creates two GitHub assets:

@@ -1,11 +1,15 @@
 #!/bin/sh
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) || exit 1
+DEFAULT_WORK_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd) || exit 1
+WORK_ROOT="${WORK_ROOT:-$DEFAULT_WORK_ROOT}"
 # Build libemu_tfhijack.so — the SF3500 boot-hijack libretro core.
 # Output: libemu_tfhijack.so  → copy to SD cubegm/cores/
 set -e
 cd "$(dirname "$0")"
 
-MIPS="$HOME/sf3000-work/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot/opt/ext-toolchain/bin/mips-mti-linux-gnu-"
-SYSROOT="$HOME/sf3000-work/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot/mipsel-buildroot-linux-gnu/sysroot"
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+MIPS="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
 CC="${MIPS}gcc"
 
 [ -x "${CC}" ] || { echo "toolchain not found: ${CC}"; exit 1; }

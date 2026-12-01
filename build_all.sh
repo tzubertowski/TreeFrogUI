@@ -1,4 +1,7 @@
 #!/bin/bash
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) || exit 1
+DEFAULT_WORK_ROOT=$(cd "$SCRIPT_DIR/.." && pwd) || exit 1
+WORK_ROOT="${WORK_ROOT:-$DEFAULT_WORK_ROOT}"
 # SF3000 multicore builder — produces libretro .so files for picoarch
 # Comment/uncomment individual cores to control what gets built.
 # Output: build/<name>_libretro.so  → copy to /mnt/sdcard/cubegm/cores/
@@ -37,9 +40,10 @@ _apply_patch pico286-sf3000.patch      pico-286
 _apply_patch gw-sf3000-no-zoom.patch   libretro-gw
 _apply_patch froggykvm-sf3000.patch      FroggyKVM
 
-TOOLCHAIN="$HOME/sf3000-work/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot"
-MIPS="$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-"
-SYSROOT="$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot"
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+MIPS="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
+export WORK_ROOT TOOLCHAIN MIPS SYSROOT
 OUT="$(pwd)/build"
 CORES="$(pwd)/cores"
 WRAP="$(pwd)/.toolchain"
@@ -139,7 +143,7 @@ _b() {
 }
 
 echo "-- ScummVM make (MIPS Linux libretro) --"
-WORK_ROOT="$HOME/sf3000-work" bash ./scripts/build_scummvm.sh
+WORK_ROOT="$WORK_ROOT" bash ./scripts/build_scummvm.sh
 
 # ── tzubertowski forks ────────────────────────────────────────────────────────
 echo "-- fceumm make --"

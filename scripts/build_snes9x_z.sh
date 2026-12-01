@@ -3,9 +3,9 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK_ROOT=${WORK_ROOT:-$(dirname "$ROOT")}
-TOOLCHAIN=$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-PREFIX=$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT=$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+PREFIX="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
 PATCH=$ROOT/patches/snes9x-z-mips.patch
 SOURCE_REV=c3c6710f9efcfec4c2c513baeb602cf17dd7d909
 FLAGS="-mips32r2 -march=mips32r2 -mtune=74kc -mfp32 -mhard-float -mlong-calls -EL --sysroot=$SYSROOT -fPIC -Ofast -O3 -DNDEBUG"

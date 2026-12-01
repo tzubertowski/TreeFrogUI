@@ -3,9 +3,9 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK_ROOT=${WORK_ROOT:-$(dirname "$ROOT")}
-TOOLCHAIN=$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-PREFIX=$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT=$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+PREFIX="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
 POKKET_REV=37c022ce46eb578de5b57d7b488ffda9e3b7d9f1
 LIBRETRO_COMMON_REV=88252880232fb8488296dc0cd4c57d6fb8159b3d
 FLAGS="-mips32r2 -march=mips32r2 -mtune=74kc -mfp32 -mhard-float -mlong-calls -EL --sysroot=$SYSROOT -fPIC -O3 -DNDEBUG"

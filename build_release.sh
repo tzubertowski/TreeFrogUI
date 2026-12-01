@@ -32,11 +32,17 @@ OVERRIDE_CORE="libemu_md.so"              # stock MD core we replace (.md extens
 DUMMY_REL="MD/dummy.md"                   # dummy rom (extension picks the core)
 DUMMY_ABS="/mnt/sdcard/$DUMMY_REL"        # rkgame needs the ABSOLUTE path
 
-PICOARCH=/home/tomaszz/sf3000-work/picoarch/picoarch
-PICOARCH_HI=/home/tomaszz/sf3000-work/picoarch/picoarch_hi
-FROGUI_ROOT="${FROGUI_ROOT:-$(pwd)/frogui}"
+WORK_ROOT="${WORK_ROOT:-$(dirname "$(pwd)")}"
+TOOLCHAIN="${TOOLCHAIN:-$WORK_ROOT/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot}"
+MIPS="${MIPS:-$TOOLCHAIN/opt/ext-toolchain/bin/mips-mti-linux-gnu-}"
+SYSROOT="${SYSROOT:-$TOOLCHAIN/mipsel-buildroot-linux-gnu/sysroot}"
+export WORK_ROOT TOOLCHAIN MIPS SYSROOT
+PICOARCH_ROOT="${PICOARCH_ROOT:-$WORK_ROOT/picoarch}"
+PICOARCH="${PICOARCH:-$PICOARCH_ROOT/picoarch}"
+PICOARCH_HI="${PICOARCH_HI:-$PICOARCH_ROOT/picoarch_hi}"
+FROGUI_ROOT="${FROGUI_ROOT:-$(pwd)}"
 FROGUI="$FROGUI_ROOT/out/frogui_libretro.so"
-FROGSHELL=/home/tomaszz/sf3000-work/FrogShell
+FROGSHELL="${FROGSHELL:-$WORK_ROOT/FrogShell}"
 FROGSHELL_ASSET="$(pwd)/assets/frogshell_libretro.so"
 J2ME_CLASSES="$(pwd)/assets/j2me/classes.zip"
 J2ME_SOUNDFONT="${J2ME_SOUNDFONT:-$(pwd)/cores/scummvm/dists/soundfonts/Roland_SC-55.sf2}"
@@ -46,7 +52,8 @@ J2ME_BANNER_NAO="$(pwd)/assets/j2me/java-games-nao-black.png"
 MINECRAFT_BANNER_NEXTUI="$(pwd)/assets/minecraft/minecraft-artbook-nextui.jpg"
 MINECRAFT_BANNER_NEXT="$(pwd)/assets/minecraft/minecraft-artbook-next.jpg"
 MINECRAFT_BANNER_NAO="$(pwd)/assets/minecraft/minecraft-nao-black.jpg"
-PICANTE8_CORE="${PICANTE8_CORE:-/home/tomaszz/sf3000-work/picante8/picante8_libretro.so}"
+PICANTE8_ROOT="${PICANTE8_ROOT:-$WORK_ROOT/picante8}"
+PICANTE8_CORE="${PICANTE8_CORE:-$PICANTE8_ROOT/picante8_libretro.so}"
 SNES9X_Z_CORE="$(pwd)/build/snes9x-Z_libretro.so"
 SNES9X_Z_LICENSE="$(pwd)/build/Snes9x-Z.LICENSE"
 POKKET_CORE="$(pwd)/build/pokket_libretro.so"
@@ -64,9 +71,10 @@ NDS_BANNER_NAO="$(pwd)/assets/nds/nds-nao-black.jpg"
 POKKET_BANNER_NEXTUI="$(pwd)/assets/pokket/pokket-artbook-nextui.jpg"
 POKKET_BANNER_NEXT="$(pwd)/assets/pokket/pokket-artbook-next.jpg"
 POKKET_BANNER_NAO="$(pwd)/assets/pokket/pokket-nao-black.jpg"
-EBOOK=/home/tomaszz/sf3000-work/ebook/ebook
-DSPERATE=${DSPERATE:-/home/tomaszz/sf3000-work/dsperate/build/sf3000-package}
-TYRQUAKE=/home/tomaszz/sf3000-work/tyrquake-og/tyrquake_libretro.so
+EBOOK_ROOT="${EBOOK_ROOT:-$WORK_ROOT/ebook}"
+EBOOK="${EBOOK:-$EBOOK_ROOT/ebook}"
+DSPERATE="${DSPERATE:-$WORK_ROOT/dsperate/build/sf3000-package}"
+TYRQUAKE="${TYRQUAKE:-$WORK_ROOT/tyrquake-og/tyrquake_libretro.so}"
 # CI/release builders can provide the small per-device stock bootstrap files
 # from a previous full release instead of keeping proprietary stock SD images
 # in the workspace. Each directory must contain setting.xml.
@@ -74,32 +82,32 @@ STOCK_FALLBACK=${TREEFROG_STOCK_ROOT:-}
 
 # device name -> stock cubegm path (for generating per-device xml)
 declare -A STOCK=(
-  [r36sx]=/home/tomaszz/sf3000-work/R36SX_sdcard/cubegm
+  [r36sx]="$WORK_ROOT/R36SX_sdcard/cubegm"
   # R36 HD (R36S-H) = clone-of-a-clone. Ran the R36SX build fine on 1.0.1 with the
   # pristine driver_r36sx.so; 1.0.2's driver27 self-select swapped it to the
   # 2.7-stubbed driver_r36sx27.so and killed its panel. This variant is R36SX with
   # the @R36@ self-select STRIPPED (non-r36sx dev → else-branch), so it stays on
   # the proven driver_r36sx.so and never swaps. Reuses the R36SX stock xml/boot.
-  [r36hd]=/home/tomaszz/sf3000-work/R36SX_sdcard/cubegm
-  [sf3000]=/home/tomaszz/sf3000-work/SF3000_sdcard/SF3000_sdcard/cubegm
+  [r36hd]="$WORK_ROOT/R36SX_sdcard/cubegm"
+  [sf3000]="$WORK_ROOT/SF3000_sdcard/SF3000_sdcard/cubegm"
   # SF3000HD without HDMI uses the SF3000 boot/display format; reuse its autorun
   # XML while keeping this hardware's driver selection in the device profile.
-  [sf3000hd_nohdmi]=/home/tomaszz/sf3000-work/SF3000_sdcard/SF3000_sdcard/cubegm
-  [sf3500]=/home/tomaszz/sf3000-work/SF3500_sdcard_v1.1/cubegm
+  [sf3000hd_nohdmi]="$WORK_ROOT/SF3000_sdcard/SF3000_sdcard/cubegm"
+  [sf3500]="$WORK_ROOT/SF3500_sdcard_v1.1/cubegm"
   # SF3000_HD = HDMI-out variant. Same SoC/panel(854x480)/disp_frame as SF3500,
   # byte-identical encrypted driver.so, identical config/filelist. It even detects
   # AS SF3500 at runtime (has /panel) and loads driver_sf3500.so - correct. This
   # folder just gives HD owners a labelled, ready-to-copy xml set.
-  [sf3000hd]=/home/tomaszz/sf3000-work/SF3000_HD_sdcard_v1.1/cubegm
+  [sf3000hd]="$WORK_ROOT/SF3000_HD_sdcard_v1.1/cubegm"
   # SF3100 = yet another SF3500-clone. Encrypted driver.so is BYTE-IDENTICAL to
   # SF3500/HD (same md5), config/filelist identical, 854x480 panel. Detects AS
   # SF3500 (has /panel, no multiple_init) and loads driver_sf3500.so - correct.
-  [sf3100]=/home/tomaszz/sf3000-work/SF3100_sdcard/cubegm
+  [sf3100]="$WORK_ROOT/SF3100_sdcard/cubegm"
   # GB350 = 640x480 4:3 device. /panel present but, alone among /panel devices,
   # lacks both multiple_init and uart@1 → detected as its own device. Plain-ELF
   # driver (NOT encrypted, unique) shipped as driver_gb350.so. config/filelist
   # identical to R36SX. Rides the SF3000 disp_frame path at 640x480.
-  [gb350]=/home/tomaszz/sf3000-work/GB350_sdcard/cubegm
+  [gb350]="$WORK_ROOT/GB350_sdcard/cubegm"
 )
 
 # Per-device zhijack.sh facts (generated from hijack/zhijack.tpl.sh - NO runtime

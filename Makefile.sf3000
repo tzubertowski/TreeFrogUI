@@ -1,9 +1,12 @@
 # SF3000 libretro core builder
 # Output: <CORE_NAME>_libretro.so  — drop into /mnt/sdcard/cubegm/cores/
 
-TOOLCHAIN_ROOT := $(HOME)/sf3000-work/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
-MIPS_PREFIX    := $(TOOLCHAIN_ROOT)/opt/ext-toolchain/bin/mips-mti-linux-gnu-
-SYSROOT        := $(TOOLCHAIN_ROOT)/mipsel-buildroot-linux-gnu/sysroot
+WORK_ROOT      ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
+TOOLCHAIN      ?= $(WORK_ROOT)/sf3000toolchain/mipsel-buildroot-linux-gnu_sdk-buildroot
+TOOLCHAIN_ROOT ?= $(TOOLCHAIN)
+MIPS           ?= $(TOOLCHAIN_ROOT)/opt/ext-toolchain/bin/mips-mti-linux-gnu-
+MIPS_PREFIX    ?= $(MIPS)
+SYSROOT        ?= $(TOOLCHAIN_ROOT)/mipsel-buildroot-linux-gnu/sysroot
 
 export CC      := $(MIPS_PREFIX)gcc
 export CXX     := $(MIPS_PREFIX)g++

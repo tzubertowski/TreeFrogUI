@@ -1,3 +1,4 @@
+# Build and distribution
 /.toolchain/
 /build/
 /cores/
@@ -7,4 +8,20 @@ sdcard/
 release/
 bios/
 bpreplay.zip
+
+# Website
 site/_includes/generated-guides/
+
+# Python
+venv/
+__pycache__/
+
+# FrogUI build artifacts
+*.o
+*.lo
+_libretro*
+*.so
+out/
+
+# Local agent configuration
+/.claude/settings.local.json
