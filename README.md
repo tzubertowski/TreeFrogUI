@@ -6,7 +6,7 @@
 
 A free, custom game-menu (frontend) for a range of MIPS-based Hichip handhelds - R36SX, SF3000, SF3500, GB350 and more (full list below). It replaces the stock menu and runs hundreds of retro systems.
 
-**Supported devices:** R36SX (v2.6 & v2.7; v3.0 using the v2.7 setup per user reports), **R36 HD** (and R36SX clones - see [install guide](install.md#r36sx-clones-r36hd-etc)), SF3000, SF3000 HD, SF3000HD without HDMI, SF3100, SF3500, and GB350.
+**Supported devices:** R36SX (v2.6 and v2.7, with v3.0 compatibility reported using the v2.7 setup), **R36HD** (tested R36S-H.05-V1.2 hardware), SF3000, SF3000 HD, SF3000HD without HDMI, SF3100, SF3500, and GB350.
 
 ![TreeFrogUI-Horizontal launcher in Midnight Cyan](site/assets/images/treefrogui-horizontal.png)
 
@@ -20,6 +20,7 @@ A free, custom game-menu (frontend) for a range of MIPS-based Hichip handhelds -
 > ### 💬 [**TreeFrogUI community server**](https://discord.gg/JYFsmBYFBd)
 
 ### New here? Start with these
+- 🔎 **[Fake R36S compatibility guide](https://tzubertowski.github.io/TreeFrogUI/guides/r36s-clones/)** - check supported R36SX/Hichip clone revisions before installing
 - 🧰 **How to install it** - use our [TreeFrogUI Installer](https://github.com/tzubertowski/TreeFrogUI-installer/releases), or [follow the manual installation steps](install.md)
 - 🕹️ **[How to add games + which folder](#rom-folder-setup)** - where to put your ROMs
 - 🔌 **[Use a USB/OTG drive as a game library](docs/otg-storage.md)** - play ROMs directly from external storage

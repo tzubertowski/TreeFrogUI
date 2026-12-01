@@ -1,10 +1,13 @@
 ---
 layout: default
 title: Install TreeFrogUI
+description: Install TreeFrogUI on an R36SX, R36HD, SF3000, SF3500, or GB350 using the desktop installer or the matching stock SD card backup.
 permalink: /guides/installation/
 ---
 <article class="post-content guide-content">
   <div class="page-heading"><p class="eyebrow">Start here · recommended</p><h1>Install TreeFrogUI</h1><p>Skip the folder juggling. The TreeFrogUI Installer sets up your SD card for you on Windows, macOS, or Linux.</p></div>
+
+  <p>If your handheld was sold as an R36S, <a href="{{ '/guides/r36s-clones/' | relative_url }}">check the fake R36S and Hichip clone guide</a> before choosing a device in the installer.</p>
 
   <section class="installer-callout">
     <p class="eyebrow">The easy way</p>

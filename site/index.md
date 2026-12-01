@@ -1,13 +1,14 @@
 ---
 layout: default
-title: Minimalistic emulation frontend for SF3000-like handhelds
+title: Retro Frontend for R36SX, Fake R36S Clones and SF3000
+description: TreeFrogUI is a retro emulation frontend for R36SX, tested R36HD and Hichip clones, SF3000, SF3500, GB350, and related handhelds.
 ---
 
 <section class="hero">
   <div class="hero-copy">
     <p class="eyebrow">TreeFrogUI / handheld frontend</p>
-    <h1>Minimalistic emulation frontend for the SF3000 likes</h1>
-    <p class="lede">For R36SX, SF3500, GB350 and similar handhelds.</p>
+    <h1>Retro Gaming Frontend for R36SX, Tested R36S Clones and SF3000</h1>
+    <p class="lede">For R36SX, tested R36HD and Hichip clones, SF3000, SF3500, GB350 and similar handhelds.</p>
     <div class="actions">
       <a class="button" href="{{ '/guides/installation/' | relative_url }}">Installation guide</a>
       <a class="text-link" href="{{ '/scraper/' | relative_url }}">Easy boxart &amp; artwork →</a>
@@ -28,6 +29,7 @@ title: Minimalistic emulation frontend for SF3000-like handhelds
   <p>Follow a simple guide to set up your device, add games and make the menu yours.</p>
   <div class="guide-grid">
     <a href="{{ '/guides/installation/' | relative_url }}"><strong>Install TreeFrogUI</strong><span>Choose your device and follow the setup steps.</span></a>
+    <a href="{{ '/guides/r36s-clones/' | relative_url }}"><strong>Fake R36S compatibility</strong><span>Check whether your R36S-style handheld matches a tested device before installing.</span></a>
     <a href="{{ '/guides/artwork/' | relative_url }}"><strong>Add box art</strong><span>Find artwork in your browser or use Mini Scraper.</span></a>
     <a href="{{ '/guides/folders/' | relative_url }}"><strong>Games, folders &amp; systems</strong><span>Find the right folder for each console.</span></a>
     <a href="{{ '/guides/theming/' | relative_url }}"><strong>Change the look</strong><span>Install MuOS themes or pick colours, backgrounds and fonts.</span></a>
