@@ -104,8 +104,17 @@ jobs:
           if "main" not in branch_names:
               errors.append("Main branch is missing")
 
-          if not repo.get("delete_branch_on_merge", False):
+          auto_delete = repo.get("delete_branch_on_merge")
+
+          print("Automatic branch deletion API value:", repr(auto_delete))
+
+          if auto_delete is False:
               errors.append("Automatic branch deletion is disabled")
+          elif auto_delete is not True:
+              warnings.append(
+                  "Automatic branch deletion could not be verified "
+                  "with the current API token"
+              )
 
           if len(local_prs) > 1:
               errors.append("More than one internal PR is open")
