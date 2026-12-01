@@ -1,0 +1,239 @@
+name: Repository Hygiene Guardian
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 11 * * *'
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: repository-hygiene
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit Git Governance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Inspect repository hygiene
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os
+          import json
+          import base64
+          import urllib.request
+          import urllib.parse
+          from datetime import datetime, timezone
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          api = os.environ["GITHUB_API_URL"]
+          now = datetime.now(timezone.utc)
+
+          errors = []
+          warnings = []
+
+          def get(path):
+              request = urllib.request.Request(
+                  api + path,
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28"
+                  }
+              )
+
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          def paginate(path):
+              page = 1
+              result = []
+
+              while True:
+                  separator = "&" if "?" in path else "?"
+                  batch = get(
+                      path + separator +
+                      f"per_page=100&page={page}"
+                  )
+
+                  result.extend(batch)
+
+                  if len(batch) < 100:
+                      return result
+
+                  page += 1
+
+          def age_hours(value):
+              timestamp = datetime.fromisoformat(
+                  value.replace("Z", "+00:00")
+              )
+              return (now - timestamp).total_seconds() / 3600
+
+          root = f"/repos/{repository}"
+
+          repo = get(root)
+          branches = paginate(root + "/branches")
+          prs = paginate(root + "/pulls?state=open")
+
+          branch_names = [branch["name"] for branch in branches]
+
+          local_prs = [
+              pr for pr in prs
+              if (pr["head"].get("repo") or {}).get("full_name")
+              == repository
+          ]
+
+          open_heads = {
+              pr["head"]["ref"] for pr in local_prs
+          }
+
+          if repo["default_branch"] != "main":
+              errors.append("Default branch must be main")
+
+          if "main" not in branch_names:
+              errors.append("Main branch is missing")
+
+          if not repo.get("delete_branch_on_merge", False):
+              errors.append("Automatic branch deletion is disabled")
+
+          if len(local_prs) > 1:
+              errors.append("More than one internal PR is open")
+
+          temporary = [
+              name for name in branch_names if name != "main"
+          ]
+
+          if len(temporary) > 1:
+              errors.append("More than one temporary branch exists")
+
+          allowed = (
+              "feature/",
+              "fix/",
+              "refactor/",
+              "hotfix/",
+              "docs/",
+              "chore/"
+          )
+
+          for branch in branches:
+              name = branch["name"]
+
+              if name == "main":
+                  continue
+
+              if not name.startswith(allowed):
+                  errors.append(
+                      f"Unexpected branch namespace: {name}"
+                  )
+
+              head = urllib.parse.quote(
+                  repository.split("/")[0] + ":" + name,
+                  safe=""
+              )
+
+              previous = paginate(
+                  root + "/pulls?state=closed&head=" + head
+              )
+
+              if name not in open_heads:
+                  matching = [
+                      pr for pr in previous
+                      if pr.get("merged_at")
+                      and pr["base"]["ref"] == "main"
+                      and pr["head"]["sha"] == branch["commit"]["sha"]
+                      and (pr["head"].get("repo") or {}).get("full_name")
+                          == repository
+                  ]
+
+                  if matching:
+                      errors.append(
+                          f"Merged branch still exists: {name}"
+                      )
+                  else:
+                      commit = get(
+                          root + "/commits/" +
+                          branch["commit"]["sha"]
+                      )
+
+                      date = commit["commit"]["committer"]["date"]
+
+                      if age_hours(date) > 48:
+                          warnings.append(
+                              f"Branch without open PR; "
+                              f"tip commit older than 48h: {name}"
+                          )
+
+          for pr in local_prs:
+              if pr["base"]["ref"] != "main":
+                  errors.append(
+                      f"PR #{pr['number']} does not target main"
+                  )
+
+              if age_hours(pr["created_at"]) > 168:
+                  warnings.append(
+                      f"PR #{pr['number']} is older than 7 days"
+                  )
+
+          if "main" in branch_names:
+              agents = get(root + "/contents/AGENTS.md?ref=main")
+              text = base64.b64decode(
+                  agents["content"]
+              ).decode("utf-8")
+
+              markers = (
+                  "BEGIN R36SX-GIT-GOVERNANCE",
+                  "END R36SX-GIT-GOVERNANCE"
+              )
+
+              for marker in markers:
+                  if text.count(marker) != 1:
+                      errors.append(
+                          f"Missing or duplicated governance marker: {marker}"
+                      )
+
+          lines = [
+              "# Repository Hygiene Report",
+              "",
+              f"Repository: `{repository}`",
+              f"Default branch: `{repo['default_branch']}`",
+              f"Remote branches: {len(branches)}",
+              f"Internal open PRs: {len(local_prs)}",
+              f"Errors: {len(errors)}",
+              f"Warnings: {len(warnings)}",
+              "",
+              "## Findings"
+          ]
+
+          for item in errors:
+              lines.append("- ERROR: " + item)
+              print("ERROR:", item)
+
+          for item in warnings:
+              lines.append("- WARNING: " + item)
+              print("WARNING:", item)
+
+          if not errors and not warnings:
+              lines.append("- PASS: Repository hygiene verified")
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as summary:
+              summary.write("\n".join(lines) + "\n")
+
+          if errors:
+              raise SystemExit(1)
+
+          print("Repository hygiene audit completed")
