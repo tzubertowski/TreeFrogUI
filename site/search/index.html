@@ -3,13 +3,8 @@ layout: default
 title: Search
 permalink: /search/
 ---
-<article class="post-content guide-content">
-  <h1>Search TreeFrogUI</h1>
-  <form id="site-search" class="scraper-field" data-index="{{ '/search-index.json' | relative_url }}" data-base="{{ '/' | relative_url }}">
-    <label for="search-query">Search guides, news, and other pages</label>
-    <input id="search-query" type="search" name="q" required>
-    <button class="button" type="submit">Search</button>
-  </form>
+<article id="site-search" class="post-content guide-content" data-index="{{ '/search-index.json' | relative_url }}" data-base="{{ '/' | relative_url }}">
+  <h1>Search results</h1>
   <p id="search-status" role="status"></p>
   <ol id="search-results"></ol>
   <noscript>Site search requires JavaScript. You can still browse the <a href="{{ '/guides/' | relative_url }}">guides</a>.</noscript>

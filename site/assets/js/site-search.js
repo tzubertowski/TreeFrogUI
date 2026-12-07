@@ -1,5 +1,5 @@
-const form = document.querySelector('#site-search');
-const input = document.querySelector('#search-query');
+const searchPage = document.querySelector('#site-search');
+const input = document.querySelector('#header-search-query');
 const searchStatus = document.querySelector('#search-status');
 const results = document.querySelector('#search-results');
 let pages;
@@ -13,7 +13,7 @@ async function search() {
   if (!terms.length) return;
 
   try {
-    pages ??= await fetch(form.dataset.index).then(response => {
+    pages ??= await fetch(searchPage.dataset.index).then(response => {
       if (!response.ok) throw new Error('Search index unavailable');
       return response.json();
     });
@@ -32,7 +32,7 @@ async function search() {
     for (const { page, start } of matches) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = form.dataset.base + page.url;
+      link.href = searchPage.dataset.base + page.url;
       link.textContent = page.title;
       const excerpt = document.createElement('p');
       const offset = Math.max(0, start - 45);
@@ -47,11 +47,4 @@ async function search() {
 }
 
 input.value = new URLSearchParams(location.search).get('q') || '';
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const url = new URL(location.href);
-  url.searchParams.set('q', input.value.trim());
-  history.replaceState(null, '', url);
-  search();
-});
 if (input.value) search();

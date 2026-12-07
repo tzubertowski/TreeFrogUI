@@ -22,7 +22,11 @@ a:hover { color: #c1d9d5; }
 .site-header { min-height: 130px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 24px; border-bottom: 3px solid #778762; background: #000; }
 .brand { display: block; flex: 0 1 250px; }
 .brand img { display: block; width: 100%; max-height: 86px; object-fit: contain; }
-nav { display: flex; gap: clamp(14px, 3vw, 28px); flex-wrap: wrap; }
+nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); flex-wrap: wrap; }
+.header-search { display: flex; gap: 6px; }
+.header-search input { width: 145px; min-height: 36px; padding: 6px 9px; border: 1px solid #47564d; border-radius: 4px; background: #101514; color: var(--ink); font: inherit; }
+.header-search button { padding: 6px 10px; border: 1px solid #8d9d6f; border-radius: 4px; background: #8d9d6f; color: #151a14; font: inherit; cursor: pointer; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 nav a, .text-link { color: var(--ink); text-decoration: none; }
 main { padding: 0 24px; }
 .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 30px; padding: 46px 0 50px; }

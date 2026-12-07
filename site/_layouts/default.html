@@ -25,11 +25,15 @@
         <nav aria-label="Main navigation">
           <a href="{{ '/' | relative_url }}">Home</a>
           <a href="{{ '/guides/' | relative_url }}">Guides</a>
-          <a href="{{ '/search/' | relative_url }}">Search</a>
           <a href="{{ '/guides/ports/' | relative_url }}">Ports</a>
           <a href="{{ '/scraper/' | relative_url }}">FrogScrapper / Boxart</a>
           <a href="{{ '/news/' | relative_url }}">News</a>
           <a href="https://github.com/tzubertowski/TreeFrogUI">GitHub ↗</a>
+          <form class="header-search" action="{{ '/search/' | relative_url }}" method="get" role="search">
+            <label class="visually-hidden" for="header-search-query">Search</label>
+            <input id="header-search-query" type="search" name="q" placeholder="Search" required>
+            <button type="submit">Search</button>
+          </form>
         </nav>
       </header>
       <main>
