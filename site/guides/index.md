@@ -21,5 +21,6 @@ permalink: /guides/
   <a href="{{ '/guides/date-time/' | relative_url }}"><strong>Date and time</strong><span>Set or sync the emulated clock and understand its power-off limitation.</span></a>
   <a href="{{ '/guides/save-files/' | relative_url }}"><strong>Save files and save states</strong><span>Find game saves, save states, and ebook reading progress.</span></a>
   <a href="{{ '/guides/bios/' | relative_url }}"><strong>BIOS files</strong><span>See which systems need firmware and where it goes.</span></a>
+  <a href="{{ '/guides/cheats/' | relative_url }}"><strong>Using cheat codes</strong><span>Install a cheat file and enable codes in PicoArch.</span></a>
   <a href="{{ '/guides/shortcuts/' | relative_url }}"><strong>In-game controls</strong><span>Find the SELECT shortcuts for menus and game tools.</span></a>
 </div>

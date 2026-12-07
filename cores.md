@@ -1,6 +1,6 @@
 # SF3000 Core Mappings
 
-ROM folder → core `.so` file. Game-specific ports are distributed separately
+Each ROM folder has a default libretro core or standalone emulator. Game-specific ports are distributed separately
 by the [TreeFrogUI Ports Collection](https://github.com/tzubertowski/TreeFrogUI_PortsCollection/releases/latest).
 Emulator systems retain their normal `roms/<system>/` folders.
 
@@ -24,9 +24,9 @@ Emulator systems retain their normal `roms/<system>/` folders.
 | `snes02` | SNES (2002) | `snes9x2002_libretro.so` | [tzubertowski/snes9x2002](https://github.com/tzubertowski/snes9x2002) |
 | `snesz` | SNES (newer, compatibility-oriented alternative; slower than Snes9x 2005 on R36SX) | `snes9x-Z_libretro.so` | [andrezaiats/snes9x-Z](https://github.com/andrezaiats/snes9x-Z) |
 | `pokket` | PocketStation (requires user-supplied `cubegm/bios/pocketstation.bin`) | `pokket_libretro.so` | [mentalfoundry/Pokket](https://github.com/mentalfoundry/Pokket) |
-| `gb` | Game Boy | `gambatte_libretro.so` | [tzubertowski/libretro-gambatte](https://github.com/tzubertowski/libretro-gambatte) |
+| `gb`, `dblcherrygb` | Game Boy | `gambatte_libretro.so` | [tzubertowski/libretro-gambatte](https://github.com/tzubertowski/libretro-gambatte) |
 | `gbgb` | Game Boy | `gearboy_libretro.so` | [drhelius/Gearboy](https://github.com/drhelius/Gearboy) |
-| `gbb`, `dblcherrygb` | GB (link cable) | `tgbdual_libretro.so` | [libretro/tgbdual-libretro](https://github.com/libretro/tgbdual-libretro) |
+| `gbb` | GB (link cable) | `tgbdual_libretro.so` | [libretro/tgbdual-libretro](https://github.com/libretro/tgbdual-libretro) |
 | `gba`, `GBA` | GBA | `gpsp_libretro.so` | [libretro/gpsp](https://github.com/libretro/gpsp) (upstream) |
 | `gbac` | GBA (multicore) | `gpsp_multicore_libretro.so` | [tzubertowski/gpsp_multicore](https://github.com/tzubertowski/gpsp_multicore) |
 | `gbav` | GBA | `vba_next_libretro.so` | [libretro/vba-next](https://github.com/libretro/vba-next) |
@@ -36,6 +36,14 @@ Emulator systems retain their normal `roms/<system>/` folders.
 | `gw` | Game & Watch | `gw_libretro.so` | [libretro/gw-libretro](https://github.com/libretro/gw-libretro) |
 
 ---
+
+## PlayStation 1
+
+| Folder | Emulator | Launch target | Source |
+|---|---|---|---|
+| `ps1`, `PS`, `psx` | PlayStation (default) | **PCSX4ALL** (`cubegm/pcsx4all`). Falls back to `pcsx_rearmed_libretro.so` if the executable is missing. | [TreeFrogUI_pcsx4all](https://github.com/tzubertowski/TreeFrogUI_pcsx4all) |
+| `ps1r` | PCSX ReARMed (lightrec JIT) | `pcsx_rearmed_libretro.so` | [libretro/pcsx_rearmed](https://github.com/libretro/pcsx_rearmed) + `patches/pcsx_rearmed-sf3000-lightrec.patch` |
+| `qpsx` | QPSX (experimental MIPS recompiler) | `qpsx_libretro.so` | [angree/sf2000-qpsx-playstation-emulator](https://github.com/angree/sf2000-qpsx-playstation-emulator) + `patches/qpsx-sf3000.patch` |
 
 ## Sega
 
@@ -110,15 +118,15 @@ Emulator systems retain their normal `roms/<system>/` folders.
 | `xmil` | Sharp X68000 | `x68k_libretro.so` | [libretro/xmil-libretro](https://github.com/libretro/xmil-libretro) |
 | `amiga` | Amiga | `uae_libretro.so` | [angree/sf2000-uae-amiga-emulator](https://github.com/angree/sf2000-uae-amiga-emulator) |
 | `msx` | MSX | ❌ `bluemsx_libretro.so` | [tzubertowski/libretro-blueMSX](https://github.com/tzubertowski/libretro-blueMSX) |
-| `c64`, `c64sc` | Commodore 64 (VICE) | `vice_x64_libretro.so` | [libretro/vice-libretro](https://github.com/libretro/vice-libretro) |
-| `c64f`, `c64fc` | Commodore 64 (Frodo, no ROMs needed) | `frodo_libretro.so` | [tzubertowski/libretro-frodo](https://github.com/tzubertowski/libretro-frodo) |
+| `c64v`, `c64sc` | Commodore 64 (VICE) | `vice_x64_libretro.so` | [libretro/vice-libretro](https://github.com/libretro/vice-libretro) |
+| `c64`, `c64f`, `c64fc` | Commodore 64 (Frodo, default) | `frodo_libretro.so` | [tzubertowski/libretro-frodo](https://github.com/tzubertowski/libretro-frodo) |
 | `vic20` | Commodore VIC-20 | ❌ `vice_xvic_libretro.so` | [libretro/vice-libretro](https://github.com/libretro/vice-libretro) |
 
 > The VICE core includes the standard C64 and drive ROM data, so `.d64`, `.prg`,
 > `.crt`, and `.t64` games need no separate BIOS setup. Optional JiffyDOS files
-> belong in **`cubegm/bios/vice/`**. Both `c64` and `c64sc` currently run the
+> belong in **`cubegm/bios/vice/`**. Both `c64v` and `c64sc` run the
 > standard VICE x64 core; the separate cycle-exact x64sc build is not compiled.
-> The **`c64f`** / **`c64fc`** folders use the lighter Frodo alternative.
+> The **`c64`**, **`c64f`**, and **`c64fc`** folders use Frodo.
 
 ---
 
@@ -152,8 +160,6 @@ Emulator systems retain their normal `roms/<system>/` folders.
 | `gong` | Pong clone | `gong_libretro.so` | [libretro/gong](https://github.com/libretro/gong) |
 | `pico8` | PICO-8 (Picante8) | `picante8_libretro.so` | [MustardOS/picante8](https://github.com/MustardOS/picante8) |
 | `fake08` | PICO-8 (Fake-08) | `fake08_libretro.so` | [tzubertowski/fake-08](https://github.com/tzubertowski/fake-08) (branch `sf3000`) |
-| `ps1r` | PlayStation (lightrec JIT) | `pcsx_rearmed_libretro.so` | [libretro/pcsx_rearmed](https://github.com/libretro/pcsx_rearmed) + `patches/pcsx_rearmed-sf3000-lightrec.patch` |
-| `qpsx` | PlayStation (QPSX MIPS recompiler) | `qpsx_libretro.so` | [angree/sf2000-qpsx-playstation-emulator](https://github.com/angree/sf2000-qpsx-playstation-emulator) + `patches/qpsx-sf3000.patch` |
 | `retro8` | PICO-8 compat | `retro8_libretro.so` | [libretro/retro8](https://github.com/libretro/retro8) |
 | `lowres-nx` | LowRes NX | `lowresnx_libretro.so` | [timoinutilis/lowres-nx](https://github.com/timoinutilis/lowres-nx) |
 | `tic80` | TIC-80 fantasy console (.tic carts) | `tic80_libretro.so` | [nesbox/TIC-80](https://github.com/nesbox/TIC-80) |

@@ -47,7 +47,7 @@ See [cores.md](cores.md) for the full folder→core mapping table.
 ## Why TreeFrogUI?
 
 - **Minimalistic but powerful UI** - Clean, fast game selection screen with quick navigation.
-- **Broad system support** - Includes **Java Games** (J2ME / MIDP 2.0), **PICO-8** (via Fake08/Retro8/Picante8), **Quake** (via Tyrquake), **Cave Story** (via NXEngine), **Doom** (via PrBoom), **PlayStation 1** (via PCSX ReArmed), plus classic computer systems like Commodore Amiga and Atari ST.
+- **Broad system support** - Includes **Java Games** (J2ME / MIDP 2.0), **PICO-8** (via Fake08/Retro8/Picante8), **Quake** (via Tyrquake), **Cave Story** (via NXEngine), **Doom** (via PrBoom), **PlayStation 1** (PCSX4ALL by default), plus classic computer systems like Commodore Amiga and Atari ST.
 - **Highly configurable cores** - Configurable settings for all cores, allowing for retro features like console palette swaps, LCD ghosting emulation, and more.
 - **In-game saves** - Fully supported across all compatible cores for seamless session saving and loading.
 - **Quick Resume** - Automatically boots back into the last played game upon device boot, skipping the frontend.
@@ -86,7 +86,7 @@ not provide an arbitrary HCGE viewport/crop control; see
 
 The **folder name is what picks the emulator** (so `GBA` runs Game Boy Advance, `FC` runs NES, etc). Some systems accept a few different names, all listed below.
 
-| Folder Name(s) | Target Console / System | Core Shared Library (`.so`) |
+| Folder Name(s) | Target Console / System | Default core or launch target |
 |---|---|---|
 | **FC** | NES / Famicom | `fceumm_libretro.so` |
 | **nes**, **NES**, **nesq** | NES / Famicom (fast default) | `quicknes_libretro.so` |
@@ -107,9 +107,10 @@ The **folder name is what picks the emulator** (so `GBA` runs Game Boy Advance, 
 | **GG**, **gg** | Game Gear | `gearsystem_libretro.so` |
 | **gpgx** | Mega Drive (accurate) | `genesis_plus_gx_libretro.so` |
 | **segacd** | Sega CD / Mega CD | `genesis_plus_gx_libretro.so` |
-| **PS**, **ps1**, **psx** | PlayStation - 📖 [setup guide](docs/cores/ps1.md) | `pcsx_rearmed_libretro.so` |
+| **ps1**, **PS**, **psx** | PlayStation 1 (default) - 📖 [setup guide](docs/cores/ps1.md) | **PCSX4ALL** (`cubegm/pcsx4all`). Falls back to PCSX ReARMed if the executable is missing. |
+| **ps1r** | PlayStation 1 | PCSX ReARMed (`pcsx_rearmed_libretro.so`) |
+| **qpsx** | PlayStation 1 | QPSX (experimental, `qpsx_libretro.so`) |
 | **pokket** | PocketStation - 📖 [setup guide](docs/cores/pokket.md) | `pokket_libretro.so` |
-| **qpsx** | PlayStation (experimental QPSX MIPS recompiler; not fully integrated) | `qpsx_libretro.so` |
 | **psp** | PSP - optional standalone SF3000 PPSSPP port, falls back to `ppsspp_libretro.so` | `ppsspp` / `ppsspp_libretro.so` |
 | **nds** | Nintendo DS - experimental standalone DSperate port with HCGE scaling | `dsperate/run_sf3000.sh` |
 | **pce** | PC Engine / TurboGrafx-16 - 📖 [notes](docs/cores/pce.md) | `mednafen_pce_fast_libretro.so` |
@@ -128,9 +129,8 @@ The **folder name is what picks the emulator** (so `GBA` runs Game Boy Advance, 
 | **lnx** | Atari Lynx | `handy_libretro.so` |
 | **atari-st** | Atari ST | `castaway_libretro.so` |
 | **amiga** | Commodore Amiga - 📖 [setup guide](docs/cores/amiga.md) | `uae_libretro.so` |
-| **c64** | Commodore 64 | `vice_x64_libretro.so` |
-| **c64sc** | Commodore 64 (accurate) | `vice_x64sc_libretro.so` |
-| **c64f**, **c64fc** | Commodore 64 (Frodo) | `frodo_libretro.so` |
+| **c64**, **c64f**, **c64fc** | Commodore 64 (Frodo, default) | `frodo_libretro.so` |
+| **c64v**, **c64sc** | Commodore 64 (VICE x64) | `vice_x64_libretro.so` |
 | **vic20** | Commodore VIC-20 | `vice_xvic_libretro.so` |
 | **msx** | MSX | `bluemsx_libretro.so` |
 | **spec** | ZX Spectrum | `fuse_libretro.so` |
@@ -182,6 +182,8 @@ The **folder name is what picks the emulator** (so `GBA` runs Game Boy Advance, 
 | **videos** | Hardware video player (MP4/MKV/AVI/MOV/MPEG/TS/WebM, standalone) | `video_player` |
 | **images** | Hardware image viewer (JPG/PNG/BMP/GIF/WebP/TIFF…, standalone) | `image_viewer` |
 
+**Choosing PCSX4ALL:** Put the game in `roms/ps1/` and leave core selection on **Default (auto)**. TreeFrogUI launches the standalone executable automatically. If you previously assigned a different core, highlight the game or its folder, press **SELECT**, and clear the assignment with **Default (auto)**.
+
 See [cores.md](cores.md) for detailed build status and source repositories of TreeFrogUI external cores.
 
 **PICO-8 (Picante8):** place carts in `roms/pico8/`. Both `.p8` (text source) and `.p8.png` (cart image) formats are supported.
@@ -206,7 +208,7 @@ A few systems need more than "drop the ROM in the folder" - either extra compani
 | Doom / Heretic / Hexen (`prboom`) | Supply a legally obtained IWAD (`doom1.wad`, `heretic1.wad`, `hexen.wad`, etc.) | Put the IWAD in `roms/prboom/` |
 | Quake II (`quake2`) | Game data goes in a required `baseq2/` subfolder | 📖 [docs/cores/quake2.md](docs/cores/quake2.md) |
 | Ports | Some require user-supplied game files. Port folders and launch instructions | 📖 [Ports guide](docs/cores/ports.md) |
-| PlayStation 1 (`PS`/`ps1`/`psx`/`ps1r`) | Two cores, BIOS strongly recommended | 📖 [docs/cores/ps1.md](docs/cores/ps1.md) |
+| PlayStation 1 (`ps1`/`PS`/`psx`, `ps1r`, `qpsx`) | Emulator choice and BIOS setup | 📖 [docs/cores/ps1.md](docs/cores/ps1.md) |
 
 ---
 
@@ -291,6 +293,8 @@ See the [Customisation Guide](theme.md) for exact sizes, naming, theme list, and
 
 ## Shortcuts
 
+See [Using cheat codes](docs/cores/cheats.md) for installing and enabling PicoArch cheats.
+
 While playing a game, **SELECT** is the function key (like the MENU button on other handhelds). Hotkeys follow the OnionOS layout:
 
 - **`SELECT + START`** - open the in-game menu.
@@ -302,7 +306,7 @@ While playing a game, **SELECT** is the function key (like the MENU button on ot
 
 > Fast-forward and rewind are now **per-core toggles** (menu, Audio and video). They stay off until you enable them, so cores that don't need them keep full RAM and speed.
 
-PCSX4ALL (PS1) is a standalone emulator with its own menu and hotkeys.
+In standalone **PCSX4ALL**, press **SELECT + L** to open its own emulator menu.
 
 The experimental **QPSX** core uses the `roms/qpsx` folder and is not fully
 integrated yet. While a QPSX game is running, hold **START for about one

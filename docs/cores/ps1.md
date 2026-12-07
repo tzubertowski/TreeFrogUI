@@ -2,14 +2,19 @@
 
 ← [back to README](../../README.md)
 
-PS1 has **two cores**. `PS`/`ps1`/`psx` folders prefer the standalone **PCSX4ALL** if its binary is present, falling back to the libretro **pcsx_rearmed** core otherwise; the `ps1r` folder always uses pcsx_rearmed directly (lightrec JIT).
+Put PlayStation disc images in `roms/ps1/` to use the bundled standalone **PCSX4ALL**. The folder determines which emulator launches by default.
 
-**Use a real BIOS.** Without one, both cores fall back to HLE, which causes **graphical glitches, worse performance, and broken/hanging memory-card saves** (e.g. Harvest Moon). Drop **any** PS1 BIOS in **`cubegm/bios/`** and both cores find it:
+| ROM folder on the SD card | Default emulator |
+|---|---|
+| `roms/ps1/`, `roms/PS/`, `roms/psx/` | **PCSX4ALL** (`cubegm/pcsx4all`). If the executable is missing, TreeFrogUI uses PCSX ReARMed. |
+| `roms/ps1r/` | **PCSX ReARMed** (`pcsx_rearmed_libretro.so`, lightrec JIT) |
+| `roms/qpsx/` | **QPSX** (`qpsx_libretro.so`, experimental) |
 
-| Core | ROM folder | BIOS |
-|------|-----------|------|
-| **PCSX4ALL** | `PS` | auto-detects any 512 KiB PS1 BIOS in `cubegm/bios/` |
-| **pcsx_rearmed** (lightrec) | `ps1r` | any `scph*.bin` in `cubegm/bios/` |
+**Where is PCSX4ALL in the core picker?** It runs through **Default (auto)** in the first three folders. A saved game assignment takes priority over an assignment on its containing folder. To restore PCSX4ALL, highlight each item you assigned, press **SELECT**, and choose **Default (auto)**.
+
+## BIOS
+
+Use a real PlayStation BIOS in `cubegm/bios/` for PCSX4ALL and PCSX ReARMed. For example, both recognize a valid `scph5501.bin`. The built-in HLE BIOS can cause graphical glitches or memory-card save problems in some games, including Harvest Moon.
 
 PCSX4ALL filename matching is case-insensitive. `scph1001.bin`,
 `SCPH5501.BIN`, `scph7001.bin` and other regional PS1 BIOS dumps work. Its
@@ -24,9 +29,6 @@ Old cards are also supported. PCSX4ALL checks these legacy locations after
 - `cubegm/cores/.pcsx4all/bios/`
 - `cubegm/.pcsx4all/`
 - `cubegm/.pcsx4all/bios/`
-
-Use `cubegm/bios/` for new installs. One correctly named `scph*.bin` there
-covers both PS1 emulators.
 
 > [!NOTE]
 > **PCSX4ALL now uses the BIOS automatically.** If a valid BIOS is present it

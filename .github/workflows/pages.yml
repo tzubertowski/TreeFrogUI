@@ -8,6 +8,7 @@ on:
       - 'install.md'
       - 'theme.md'
       - 'README.md'
+      - 'docs/cores/cheats.md'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

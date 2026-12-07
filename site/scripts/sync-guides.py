@@ -21,6 +21,7 @@ def website_links(markdown):
         "docs/cores/ports.md": "{{ '/guides/ports/' | relative_url }}",
         "docs/date-time.md": "{{ '/guides/date-time/' | relative_url }}",
         "docs/cores/save-files.md": "{{ '/guides/save-files/' | relative_url }}",
+        "docs/cores/cheats.md": "{{ '/guides/cheats/' | relative_url }}",
         "froggyreader.md": "https://github.com/tzubertowski/TreeFrogUI/blob/main/docs/cores/froggyreader.md",
         "../../README.md": "{{ '/' | relative_url }}",
         "dev/usb-host-storage.md": "https://github.com/tzubertowski/TreeFrogUI/blob/main/docs/dev/usb-host-storage.md",
@@ -91,6 +92,7 @@ def main():
         "ports.md": re.sub(r"^# TreeFrogUI Ports Collection\s*\n", "", ports, count=1),
         "date-time.md": (ROOT / "docs/date-time.md").read_text(),
         "save-files.md": (ROOT / "docs/cores/save-files.md").read_text(),
+        "cheats.md": (ROOT / "docs/cores/cheats.md").read_text(),
     }
     assert "Step 1: Prepare the SD card for your handheld" in guides["manual-installation.md"]
     assert "In-Game Shortcuts" not in guides["manual-installation.md"]
