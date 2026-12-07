@@ -34,7 +34,9 @@ jobs:
           source: site
           destination: ./_site
       - name: Index rendered pages for search
-        run: python3 site/scripts/index-search.py _site
+        run: |
+          sudo chown "$(id -u):$(id -g)" _site
+          python3 site/scripts/index-search.py _site
       - uses: actions/upload-pages-artifact@v4
   deploy:
     environment:
