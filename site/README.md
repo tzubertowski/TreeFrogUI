@@ -18,3 +18,6 @@ The beginner guides in `guides/` reuse the canonical repository docs: `install.m
 ROM-folder section of `README.md`. Before a local Jekyll build, run `python3 site/scripts/sync-guides.py`;
 the Pages workflow runs the same command automatically. Generated includes are
 ignored by Git and rebuilt from those source files.
+
+After building the site locally, run `python3 site/scripts/index-search.py _site`
+against the build output to enable Search. GitHub Pages runs this automatically.
