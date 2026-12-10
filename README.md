@@ -88,7 +88,7 @@ The **folder name is what picks the emulator** (so `GBA` runs Game Boy Advance, 
 
 | Folder Name(s) | Target Console / System | Default core or launch target |
 |---|---|---|
-| **FC** | NES / Famicom | `fceumm_libretro.so` |
+| **FC** | NES / Famicom - 📖 [notes and custom palette](docs/cores/nes.md) | `fceumm_libretro.so` |
 | **nes**, **NES**, **nesq** | NES / Famicom (fast default) | `quicknes_libretro.so` |
 | **nest** | NES / Famicom (accurate) | `nestopia_libretro.so` |
 | **fds** | Famicom Disk System | `fceumm_libretro.so` |
