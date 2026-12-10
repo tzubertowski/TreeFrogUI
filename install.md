@@ -19,7 +19,7 @@ Supported: **R36SX** (v2.6 / v2.7; v3.0 using the v2.7 setup) · **R36HD** · **
 > - **"root of the SD card"** = the **top level** of the card, **not inside any folder**. When you open the card on your PC and see folders like `cubegm`, `roms`, `frogui`, that first screen **is** the root.
 > - **folder** = a directory you make on the card (e.g. `roms/GBA`). The folder **name** decides which system it runs.
 > - **ROM** = a game file.
-> - **BIOS** = an extra system file some consoles need to run (you supply it; see [BIOS files](#bios-files-required)).
+> - **BIOS** = an extra system file some consoles need to run (you supply it; see [BIOS files](README.md#bios-files-required)).
 > - **keep zips zipped** = for arcade games, do **not** unzip the `.zip`. Drop it in as-is.
 
 ---
