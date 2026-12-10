@@ -1,0 +1,27 @@
+name: Shell tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Run tests and lint shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test tools
+        run: sudo apt-get update && sudo apt-get install --yes unzip p7zip-full file binutils python3 shellcheck
+      - name: Run tests
+        run: |
+          for test in tests/test_*.sh; do
+            echo "== $test"
+            sh "$test"
+          done
+      - name: Lint shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck --severity=error
