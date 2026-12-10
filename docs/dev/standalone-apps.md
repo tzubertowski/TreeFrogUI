@@ -20,8 +20,8 @@ Current standalone apps:
 | `pico286`        | `cubegm/pico286`   | DOS / PC (8086-286), boots FreeDOS |
 | `lgpt`           | `cubegm/lgpt`      | LittleGPTracker (music tracker)    |
 | `rockbox`        | `cubegm/rockbox.sh`| Rockbox music player               |
-| `Ebook`          | `cubegm/ebook`     | Ebook/document reader (MuPDF - EPUB/MOBI/PDF) - [guide](cores/ebook.md) |
-| `FroggyReader`   | `cubegm/cores/froggyreader_libretro.so` | EPUB-only Libretro alternative in Apps - [guide](cores/froggyreader.md) |
+| `Ebook`          | `cubegm/ebook`     | Ebook/document reader (MuPDF - EPUB/MOBI/PDF) - [guide](../cores/ebook.md) |
+| `FroggyReader`   | `cubegm/cores/froggyreader_libretro.so` | EPUB-only Libretro alternative in Apps - [guide](../cores/froggyreader.md) |
 | `FroggyThemes`   | `cubegm/froggythemes.sh` | TreeFrogUI theme and icon-pack manager |
 | `FroggyHWProbe`  | `cubegm/froggyhwprobe.sh` | Read-only hardware diagnostics and report viewer |
 | `FroggyBenchmark`| `cubegm/froggybenchmark.sh` | Opt-in CPU and bounded RAM performance measurements |
@@ -30,7 +30,7 @@ Current standalone apps:
 | `images`         | `cubegm/image_viewer` | Native hardware-decoded JPG/PNG/BMP/GIF/WebP/TIFF image viewer |
 | `psp`            | `cubegm/ppsspp`       | Optional standalone PPSSPP SF3000 port (falls back to libretro) |
 | `nds`            | `cubegm/dsperate/run_sf3000.sh` | Nintendo DS via DSperate (experimental) |
-| `roms/ports` | `Diablo 1.sh` | DevilutionX launcher; sets runtime paths before launching `cubegm/devilutionx` - [setup guide](../cores/diablo.md) |
+| `roms/ports` | `Diablo 1.sh` | DevilutionX launcher; sets runtime paths before launching `cubegm/devilutionx` - [setup guide](https://github.com/tzubertowski/TreeFrogUI_PortsCollection/blob/main/docs/setup/diablo.md) |
 
 ## The launch contract
 
