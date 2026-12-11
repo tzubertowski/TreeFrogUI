@@ -139,6 +139,14 @@ jobs:
           gh release download "$UPDATE_BASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern "$LAST_MAJOR_UPDATE_ASSET" --dir "$RUNNER_TEMP/update-base"
 
+      - name: Check icon packs for flat or opaque-flattened icons
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pillow
+          for pack in assets/icon-packs/*/; do
+            python3 scripts/check_icons.py "$pack"
+          done
+
       - name: Sanity-check cores and resources
         run: |
           set -euo pipefail
