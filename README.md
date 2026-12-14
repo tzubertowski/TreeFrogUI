@@ -70,10 +70,7 @@ See [cores.md](cores.md) for the full folder→core mapping table.
 
 ### Display scaling by device
 
-R36SX supports the complete hardware aspect-ratio menu. SF3000/SF3500 expose
-Integer, Native, and Fill only because their rotated stock display drivers do
-not provide an arbitrary HCGE viewport/crop control; see
-[the display-scaling guide](docs/display-scaling.md).
+From v2.0.0_g, the R36SX and SF3000 families (SF3000, SF3000 HD, SF3100, SF3500) support the complete hardware aspect-ratio menu: Integer, Native, 4:3, 16:9, 3:2, 5:4, 8:7, 16:10 and Fill. The GB350 keeps the shorter Integer, Native and Fill menu. Earlier builds on the SF3000 family offered fewer choices; see [the display-scaling guide](docs/display-scaling.md).
 
 ---
 ## ROM folder setup
