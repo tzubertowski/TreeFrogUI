@@ -17,7 +17,7 @@ permalink: /guides/r36s-clones/
   <h2>Supported R36SX-family devices</h2>
   <ul>
     <li><strong>R36SX v2.6 and v2.7:</strong> supported with their matching setup in the <a href="{{ '/guides/installation/' | relative_url }}">installation guide</a>.</li>
-    <li><strong>R36SX v3.0:</strong> reported compatible using the v2.7 setup; this revision has not been independently verified.</li>
+    <li><strong>R36SX v3.0:</strong> unsupported. It has been reported to freeze. Do not use the v2.7 setup on this revision.</li>
   </ul>
 
   <h2>R36HD setup</h2>

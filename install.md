@@ -4,7 +4,7 @@ One TreeFrogUI package supports **eight device variants** - it auto-detects whic
 at boot. Pick your device below, grab its required backup, then follow the same
 install steps for everyone.
 
-Supported: **R36SX** (v2.6 / v2.7; v3.0 using the v2.7 setup) · **R36HD** · **SF3000** · **SF3000 HD** ·
+Supported: **R36SX** (v2.6 / v2.7) · **R36HD** · **SF3000** · **SF3000 HD** ·
 **SF3000HD without HDMI** · **SF3100** · **SF3500** · **GB350**.
 
 > [!CAUTION]
