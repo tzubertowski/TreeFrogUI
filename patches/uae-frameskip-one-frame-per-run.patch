@@ -1,0 +1,20 @@
+diff --git a/src/drawing.cpp b/src/drawing.cpp
+index deb1291..6b9049d 100644
+--- a/src/drawing.cpp
++++ b/src/drawing.cpp
+@@ -2209,6 +2209,15 @@ void vsync_handle_redraw (int long_frame, int lof_changed)
+     count_frame ();
+     wait_for_vsync = 0;
+ 
++#ifdef __LIBRETRO__
++    /* One retro_run() must cover exactly one emulated frame (one vertical blank),
++     * drawn or not. flush_screen() sets this only for drawn frames, so with
++     * frameskip N the core emulated N+1 frames, and delivered N+1 frames of
++     * audio, inside a single retro_run(). */
++    extern int libretro_frame_end;
++    libretro_frame_end = 1;
++#endif
++
+     if (lof_changed || ! interlace_seen || last_redraw_point >= 2 || long_frame) {
+ 	last_redraw_point = 0;
+ 	interlace_seen = 0;

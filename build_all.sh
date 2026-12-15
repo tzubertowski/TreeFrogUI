@@ -28,6 +28,7 @@ _apply_patch geolith-no-lto.patch      libretro-geolith
 _apply_patch mame2000-load-failure.patch mame2000
 _apply_patch uae-posix-fs.patch        sf2000-uae-amiga-emulator
 _apply_patch uae-sf3000-fixes.patch    sf2000-uae-amiga-emulator
+_apply_patch uae-frameskip-one-frame-per-run.patch sf2000-uae-amiga-emulator
 _apply_patch castaway-linux-build.patch sf2000-atarist-emulator
 _apply_patch pcsx_rearmed-sf3000-lightrec.patch pcsx_rearmed
 _apply_patch qpsx-sf3000.patch qpsx
