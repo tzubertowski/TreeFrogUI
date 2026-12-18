@@ -352,6 +352,25 @@ The log records the boot sequence, which device was detected, the display path (
 
 > If you never create `log.txt`, nothing is written and there's zero logging overhead, which is how the release ships.
 
+### An SF3000 stays on the "Welcome" screen or the TreeFrogUI logo
+
+This checklist is for the SF3000 family. Other devices have their own notes in the [install guide](install.md) (for example, an SF3500 that hangs at the TreeFrogUI logo should try the SF3000HD with HDMI setup). Handhelds sold under the same name often differ inside: there are at least five SF3000 variants, and some boot from another variant's backup (an SF3000 from an SF3000HD backup and the other way round). The model on the back sticker does not tell you which one you have, so the only reliable test is to try the matching setups.
+
+1. Back up your ROMs and saves first (the `roms` and `picoarch` folders): every attempt formats the card.
+2. Use the installer and try the device options in this order: **SF3000**, **SF3000HD — with HDMI**, **SF3000HD — without HDMI**. The installer formats and sets up the card for you, and trying all three takes about half an hour.
+3. Setting up by hand? Follow the [install guide](install.md) with the stock backup and `install_first/<device>/` folder of the option you are trying, and format the card fresh each time.
+4. Still stuck? [Turn logging on](#troubleshooting--logs) and look for the `=== zhijack boot [device]` line. It shows which device TreeFrogUI detected. If the log stays empty, say so when you report: it suggests the device never got as far as the TreeFrogUI hook.
+
+When you open an issue, include the model printed on the back sticker, any text printed on the board (for example `SF3000-E-V1.0(2026.01.06)`), which installer options you tried, and the `log.txt` if you have one.
+
+### Keeping your settings across a clean install
+
+A clean install puts a fresh `frogui` folder on the card. To keep your interface settings and button remaps, copy `frogui/settings.txt` and `frogui/keymap.txt` from the card to your PC before you format it, and copy them back into the new `frogui` folder after the install files are on the card. Releases reset some settings on purpose, so if the new version behaves oddly, delete the restored files again.
+
+The emulator side is stored separately: saves, save states and the per-system and per-game emulator configs (such as the saved video filter and key bindings) live in the `picoarch` folder, and a format erases them too. Back that folder up as well.
+
+An `update.zip` does not need the manual copy to keep your files, but it still replaces both settings files with the release's and keeps your old ones under `.treefrog-update/backup-<version>/frogui/`. Copy them back from there if you want them (see [Offline updates](install.md#offline-updates)).
+
 ---
 
 ## Building from source
