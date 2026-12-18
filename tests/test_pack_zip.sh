@@ -6,9 +6,12 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT INT TERM
 mkdir -p "$TMP/release"
 printf 'old\n' > "$TMP/release/install.md"
-sleep 1
 printf 'new\n' > "$TMP/release/INSTALL.md"
-touch -d @0 "$TMP/release/INSTALL.md"
+# Both timestamps predate 1980, which ZIP cannot store, so packing also checks
+# strict_timestamps=False. INSTALL.md must be the newer one: the tree keeps the
+# most recently modified of two names that differ only in case.
+touch -d @100 "$TMP/release/install.md"
+touch -d @200 "$TMP/release/INSTALL.md"
 python3 scripts/pack_zip.py --normalize-tree "$TMP/release"
 [ ! -e "$TMP/release/install.md" ]
 python3 scripts/pack_zip.py "$TMP/out.zip" "$TMP" release
