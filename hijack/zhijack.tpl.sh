@@ -197,6 +197,22 @@ process_running() {
     ! grep -q '^State:[[:space:]]*Z' "/proc/$1/status"
 }
 
+# Either PID can be a game after exec. Give PicoArch time to flush the
+# state and SRAM on slow cards, but don't wait out the timeout on a clean exit.
+stop_picoarch() {
+    kill -TERM "$1" 2>/dev/null || return 0
+    polls=0
+    while process_running "$1"; do
+        if [ "$polls" -ge 30 ]; then
+            log_event "picoarch exit timed out pid=$1"
+            kill -KILL "$1" 2>/dev/null
+            break
+        fi
+        sleep 0.1
+        polls=$((polls+1))
+    done
+}
+
 ITER=0
 LAUNCH_PENDING=0
 while true; do
@@ -219,9 +235,7 @@ while true; do
         while process_running "$UI_PID"; do
             if [ -s "$LAUNCH" ]; then
                 log_event "frogui launch request detected ui_pid=$UI_PID; stopping UI immediately"
-                kill -TERM "$UI_PID" 2>/dev/null
-                sleep 0.1
-                process_running "$UI_PID" && kill -KILL "$UI_PID" 2>/dev/null
+                stop_picoarch "$UI_PID"
                 break
             fi
             sleep 0.2
@@ -325,9 +339,7 @@ while true; do
             while process_running "$GAME_PID"; do
                 if [ -s "$LAUNCH" ]; then
                     log_event "game frontend requested next launch; stopping pid=$GAME_PID"
-                    kill -TERM "$GAME_PID" 2>/dev/null
-                    sleep 0.1
-                    process_running "$GAME_PID" && kill -KILL "$GAME_PID" 2>/dev/null
+                    stop_picoarch "$GAME_PID"
                     break
                 fi
                 sleep 0.2
