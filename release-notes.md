@@ -14,6 +14,6 @@
 
 ### Installation
 
-Use the full ZIP for a clean card. For an existing supported installation, place `update.zip` at the SD-card root, safely eject, and boot. Keep a backup of your saves and settings before testing a prerelease.
+Use the full ZIP for a clean card or to move from v2.0.0_g. Back up your saves and settings before testing. The included `update.zip` is cumulative from the supported v1.0.15 stable base and carries the v1 update guard.
 
 MIPS QEMU and build checks cover save persistence, pagination, input recovery, scaling geometry, layout, settings, and activity records. Device-specific latency, physical-panel rendering, and live PCSX4ALL activity on R36SX v2.6 remain open for hardware testing.
