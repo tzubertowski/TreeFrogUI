@@ -28,21 +28,58 @@ if [ "${TF_ZHIJACK_RAM:-0}" != 1 ]; then
     exit 1
 fi
 
-# Keep one bounded boot log and one previous boot for launch/crash diagnosis.
+# Keep persistent launcher tracing opt-in. The root log.txt marker is used by
+# PicoArch and the core adapters too; without it, routine launcher chatter
+# stays out of the SD-card logs.
 LOG_DIR=/mnt/sdcard/cubegm/logs
 LOG=$LOG_DIR/zhijack.log
 LOG_LIMIT=131072
+LOG_BACKUP_LIMIT=131072
 mkdir -p "$LOG_DIR"
-mv "$LOG" "$LOG.prev" 2>/dev/null
-: > "$LOG"
+TRACE_LOG=0
+[ -f /mnt/sdcard/log.txt ] && TRACE_LOG=1
+
+rotate_log_file() {
+    ROTATE_FILE=$1
+    [ -f "$ROTATE_FILE" ] || return 0
+    ROTATE_SIZE=$(wc -c < "$ROTATE_FILE" 2>/dev/null)
+    case "$ROTATE_SIZE" in ''|*[!0-9]*) return 0 ;; esac
+    [ "$ROTATE_SIZE" -ge "$((LOG_BACKUP_LIMIT - 1024))" ] || return 0
+    rm -f "$ROTATE_FILE.bckp.5"
+    ROTATE_N=4
+    while [ "$ROTATE_N" -ge 1 ]; do
+        [ -f "$ROTATE_FILE.bckp.$ROTATE_N" ] && mv "$ROTATE_FILE.bckp.$ROTATE_N" "$ROTATE_FILE.bckp.$((ROTATE_N + 1))"
+        ROTATE_N=$((ROTATE_N - 1))
+    done
+    mv "$ROTATE_FILE" "$ROTATE_FILE.bckp.1"
+}
+
+if [ "$TRACE_LOG" = 1 ]; then
+    for ROTATE_FILE in "$LOG_DIR"/*.log /mnt/sdcard/logs/*.log /mnt/sdcard/tfhijack.log; do
+        [ -f "$ROTATE_FILE" ] && rotate_log_file "$ROTATE_FILE"
+    done
+
+    # Preserve the previous debug session even when it was below the size cap.
+    if [ -s "$LOG" ]; then
+        rm -f "$LOG.bckp.5"
+        ROTATE_N=4
+        while [ "$ROTATE_N" -ge 1 ]; do
+            [ -f "$LOG.bckp.$ROTATE_N" ] && mv "$LOG.bckp.$ROTATE_N" "$LOG.bckp.$((ROTATE_N + 1))"
+            ROTATE_N=$((ROTATE_N - 1))
+        done
+        mv "$LOG" "$LOG.bckp.1"
+    fi
+    : > "$LOG"
+fi
 log_event() {
+    [ "$TRACE_LOG" = 1 ] || return 0
     LOG_SIZE=$(wc -c < "$LOG" 2>/dev/null)
     [ -n "$LOG_SIZE" ] && [ "$LOG_SIZE" -lt "$LOG_LIMIT" ] || return
     LOG_REMAINING=$((LOG_LIMIT-LOG_SIZE))
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)" "$*" | head -c "$LOG_REMAINING" >> "$LOG"
 }
 log_event "=== zhijack boot [@DEV_LABEL@] pid=$$ ==="
-sync
+[ "$TRACE_LOG" = 1 ] && sync
 
 # Simulate a battery-backed clock on devices without an RTC. FrogUI updates
 # this file when the user sets the clock or explicitly syncs from USB.
@@ -246,9 +283,12 @@ while true; do
         sync
         if [ "$RC" != 0 ]; then
             mkdir -p /mnt/sdcard/cubegm/logs
-            cp /tmp/treefrog_ui.log /mnt/sdcard/cubegm/logs/last_picoarch_crash.log
-            [ -f /tmp/j2me_memory.log ] && cp /tmp/j2me_memory.log /mnt/sdcard/cubegm/logs/j2me_memory.log
+            tail -c 262144 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_picoarch_crash.log 2>/dev/null
+            [ -f /tmp/j2me_memory.log ] && tail -c 262144 /tmp/j2me_memory.log > /mnt/sdcard/cubegm/logs/j2me_memory.log
             sync
+        fi
+        if [ "$TRACE_LOG" = 1 ]; then
+            tail -c 65536 /tmp/treefrog_ui.log > "$LOG_DIR/last_ui.log"
         fi
         log_event "frogui exited pid=$UI_PID rc=$RC"
         # SIGBUS in the menu with the full driver → count, and after 2 strikes #@R36@
@@ -303,7 +343,11 @@ while true; do
                 log_event "standalone frontend returned a FrogUI launch request; handling it without another UI start"
             fi
             log_event "standalone child exited pid=$STANDALONE_PID rc=$STANDALONE_RC"
-            cp /tmp/treefrog_ui.log /mnt/sdcard/cubegm/logs/last_standalone.log 2>/dev/null
+            if [ "$TRACE_LOG" = 1 ]; then
+                tail -c 65536 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_standalone.log 2>/dev/null
+            elif [ "$STANDALONE_RC" != 0 ]; then
+                tail -c 262144 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_standalone_crash.log 2>/dev/null
+            fi
             date "+%Y-%m-%d %H:%M:%S" 2>/dev/null > "$TIME_FILE_REG"
             sync
             sleep 0.2
@@ -335,7 +379,6 @@ while true; do
             log_event "game pid=$GAME_PID exe=$GAME_EXE"
             log_event "game cmdline: $(tr '\0' ' ' < /proc/$GAME_PID/cmdline 2>/dev/null)"
             log_event "game status: $(tr '\n' ' ' < /proc/$GAME_PID/status 2>/dev/null)"
-            GAME_LOG_TICK=0
             while process_running "$GAME_PID"; do
                 if [ -s "$LAUNCH" ]; then
                     log_event "game frontend requested next launch; stopping pid=$GAME_PID"
@@ -343,12 +386,6 @@ while true; do
                     break
                 fi
                 sleep 0.2
-                GAME_LOG_TICK=$((GAME_LOG_TICK + 1))
-                if [ "$GAME_LOG_TICK" -ge 50 ]; then
-                    mkdir -p /mnt/sdcard/cubegm/logs
-                    tail -c 65536 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_game.log 2>/dev/null
-                    GAME_LOG_TICK=0
-                fi
             done
             wait "$GAME_PID"
             GRC=$?
@@ -359,8 +396,11 @@ while true; do
                 log_event "game frontend returned a FrogUI launch request; handling it without another UI start"
             fi
             log_event "core child exited pid=$GAME_PID rc=$GRC core=$CORE_PATH rom=$ROM_PATH"
-            mkdir -p /mnt/sdcard/cubegm/logs
-            tail -c 65536 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_game.log 2>/dev/null
+            if [ "$TRACE_LOG" = 1 ]; then
+                tail -c 65536 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_game.log 2>/dev/null
+            elif [ "$GRC" != 0 ]; then
+                tail -c 262144 /tmp/treefrog_ui.log > /mnt/sdcard/cubegm/logs/last_game_crash.log 2>/dev/null
+            fi
         fi
     fi
     sleep 0.2
