@@ -33,9 +33,9 @@ permissions:
 env:
   # This archive is built and tested locally. CI only verifies, packages, and
   # publishes it; changing any of these values is a deliberate release action.
-  LOCAL_BUNDLE_TAG: local-build-v2.0.0-b2
-  LOCAL_BUNDLE_ASSET: TreeFrogUI-local-build-v2.0.0-b2.tar.gz
-  LOCAL_BUNDLE_SHA256: 4e490615ba3911a4d12c941c5494a1f0020c6fa3015ea6c9a449a1677792378e
+  LOCAL_BUNDLE_TAG: local-build-v2.1.0-a
+  LOCAL_BUNDLE_ASSET: TreeFrogUI-local-build-v2.1.0-a.tar.gz
+  LOCAL_BUNDLE_SHA256: 10cc166ed3d475f8b303199ed001cdeaee0f1d5d321f34e85f01bcc95c5ed23e
   CORE_BUILD_REPO: tzubertowski/TreeFrogUI-core-builds
   # update.zip is always cumulative from the last major stable baseline.
   # Change this deliberately when the product moves to a new major baseline;

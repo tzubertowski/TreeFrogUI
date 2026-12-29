@@ -1,16 +1,19 @@
-# 🔴🔴🔴 THIS IS AN EXPERIMENTAL BUILD — DO NOT UPGRADE 🔴🔴🔴
+## TreeFrogUI v2.1.0_a prerelease
 
-TreeFrogUI v2.0.0_c fixes theme navigation and display regressions reported on v2.0.0_b. Use a spare card for testing.
+### Changes since v2.0.0_g
 
-## Changes since v2.0.0_b
+- **Safer game saves.** PicoArch checks writes and replaces state and battery save files only after the new copy is ready. Failed writes preserve the previous save. Unreadable autosaves are protected, and manual slots stay separate from the automatic resume slot.
+- **More responsive browsing.** Game grids reuse a bounded page of artwork and build it one tile at a time. List artwork waits for the selection to settle. The 3,000-game MIPS QEMU fixture showed roughly one tenth of the previous grid-render time.
+- **Readable titles and controls.** Recents reserves room for playtime, game titles use a font-measured ellipsis, and Search fits alongside the other footer actions on narrower screens.
+- **Settings survive restart.** Saved font size and decorative pill preferences take priority over theme defaults. Settings are replaced safely and failed saves show a message.
+- **PCSX4ALL playtime.** Recents and Activity now include PS1 sessions from the default standalone emulator. Time spent in its menu is excluded.
+- **Core options pagination.** Hidden options no longer create empty pages or cause a stale page count to overrun the menu buffer. Next and Previous wrap between visible pages.
+- **Input recovery.** PicoArch drains SDL input bursts and retries rejected button edges. The reported long-session SF3000 display lag still needs hardware verification.
+- **Integer scaling fallback.** The software fallback uses the same integer factor on both axes. The normal hardware scaling path is unchanged.
+- **Quieter SD-card logging.** Routine gameplay logging is off by default. Create `log.txt` at the SD root to enable bounded diagnostics. Crash logs are still retained.
 
-- Imported themes without launcher artwork now get a usable main menu. In QEMU, TokyoNightOS and Catppuccin Frappe could open Explore Content and return with B.
-- Imported wallpapers and navigation share a centered canvas on the SF3000’s 854×480 display.
-- Background pack selection refreshes without an extra cursor move, and adjacent footer pills have a visible gap.
-- Theme Installer shows install progress, accepts additional resolution profiles such as MinUIfied, and keeps the selected archive visible when scrolling. Put `.muxthm` files in `/ARCHIVE` on the SD card.
-- Virtual Boy prefers Red Viper if you build and install it separately. Beetle VB remains the bundled fallback, and existing core overrides still apply. See the [Virtual Boy setup guide](https://github.com/tzubertowski/TreeFrogUI/blob/main/docs/cores/virtual-boy.md).
-- The launcher preserves recent game logs during play so crash diagnostics can survive an interrupted session.
+### Installation
 
-## Known limits
+Use the full ZIP for a clean card. For an existing supported installation, place `update.zip` at the SD-card root, safely eject, and boot. Keep a backup of your saves and settings before testing a prerelease.
 
-Imported MuOS themes can still differ from the original, especially if they depend on unsupported artwork or animation. The reported memory-related freezes and missing PS splash are still under investigation. Red Viper binaries and the third-party regression test themes are not bundled.
+MIPS QEMU and build checks cover save persistence, pagination, input recovery, scaling geometry, layout, settings, and activity records. Device-specific latency, physical-panel rendering, and live PCSX4ALL activity on R36SX v2.6 remain open for hardware testing.
