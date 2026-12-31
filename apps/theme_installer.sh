@@ -119,6 +119,9 @@ done
 
 mkdir "$work/install"
 cp -R "$payload/640x480" "$work/install/640x480" || fail 'Could not stage theme files'
+if [ -d "$payload/854x480" ]; then
+    cp -R "$payload/854x480" "$work/install/854x480" || fail 'Could not stage widescreen theme files'
+fi
 if [ -f "$payload/640x480/image/wall/muxlaunch/explore.png" ] ||
    [ -f "$payload/640x480/image/static/muxlaunch/explore.png" ]; then
     printf '[frogui]\nhome_layout=switch\n\n' > "$work/install.ini"
